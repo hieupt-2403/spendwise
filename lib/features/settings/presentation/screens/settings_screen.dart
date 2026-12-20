@@ -1,0 +1,214 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/config/app_config.dart';
+import '../../../../core/database/app_database.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/platform_utils.dart';
+import '../../../../shared/layout/responsive_breakpoints.dart';
+import '../../../../shared/widgets/widgets.dart';
+
+final _categoriesCountProvider = StreamProvider<int>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return db.categoriesDao.watchAll().map((list) => list.length);
+});
+
+/// Màn hình Cài đặt với nút chuyển Light/Dark/System và liên kết Widget Gallery.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final notifier = ref.read(themeModeProvider.notifier);
+    final categoriesCount = ref.watch(_categoriesCountProvider);
+    final semantic = AppSemanticColors.of(context);
+    final isEnvConfigured = AppConfig.isConfigured;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: ResponsiveBreakpoints.maxFormWidth,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AppSectionHeader(
+                title: 'Giao diện & Hiển thị',
+                subtitle: 'Đồng bộ theo MASTER.md (Light / Dark / System)',
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Chế độ màu',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto_rounded),
+                          label: Text('Hệ thống'),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_rounded),
+                          label: Text('Sáng'),
+                        ),
+                        ButtonSegment<ThemeMode>(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_rounded),
+                          label: Text('Tối'),
+                        ),
+                      ],
+                      selected: {themeMode},
+                      onSelectionChanged: (selection) {
+                        if (selection.isNotEmpty) {
+                          notifier.setThemeMode(selection.first);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              const AppSectionHeader(
+                title: 'Công cụ Phát triển',
+                subtitle: 'Kiểm tra trực quan toàn bộ Shared Widgets',
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.interactive,
+                onTap: () => context.push(AppRoutes.devGallery),
+                child: Row(
+                  children: [
+                    const CategoryIcon(
+                      icon: Icons.widgets_rounded,
+                      colorIndex: 6,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Widget Gallery',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Xem toàn bộ biến thể và trạng thái theo MASTER.md',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.tinted,
+                child: Row(
+                  children: [
+                    const Icon(Icons.devices_rounded),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        PlatformUtils.isWeb
+                            ? 'Đang chạy trên Web — tính năng phần cứng sử dụng fallback an toàn.'
+                            : 'Đang chạy trên thiết bị di động native.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.tinted,
+                child: Row(
+                  children: [
+                    const Icon(Icons.storage_rounded),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: categoriesCount.when(
+                        data: (count) => Text(
+                          'Cơ sở dữ liệu cục bộ sẵn sàng ($count danh mục).',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        loading: () => Text(
+                          'Đang khởi tạo cơ sở dữ liệu cục bộ...',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        error: (_, _) => Text(
+                          'Không thể đọc cơ sở dữ liệu cục bộ.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.tinted,
+                child: Row(
+                  children: [
+                    Icon(
+                      isEnvConfigured
+                          ? Icons.cloud_done_rounded
+                          : Icons.cloud_off_rounded,
+                      color: isEnvConfigured
+                          ? semantic.success
+                          : semantic.warning,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isEnvConfigured
+                                ? 'Biến môi trường: Đã cấu hình'
+                                : 'Biến môi trường: Chưa cấu hình',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Supabase: ${AppConfig.isSupabaseConfigured ? 'Sẵn sàng' : 'Chưa cấu hình'} • '
+                            'Gemini AI: ${AppConfig.isGeminiConfigured ? 'Sẵn sàng' : 'Chưa cấu hình'}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              const AppEmptyState(
+                icon: Icons.tune_rounded,
+                title: 'Cài đặt tài khoản — Đang phát triển',
+                description:
+                    'Các mục đồng bộ Supabase, sao lưu và bảo mật sinh trắc học sẽ được bổ sung sau.',
+                variant: AppEmptyStateVariant.inline,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

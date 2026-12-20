@@ -1,0 +1,150 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/dev_gallery/presentation/screens/widget_gallery_screen.dart';
+import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../shared/layout/responsive_scaffold.dart';
+import '../../shared/widgets/widgets.dart';
+import 'routes.dart';
+
+const List<_TabConfig> _tabs = [
+  _TabConfig(
+    route: AppRoutes.overview,
+    title: 'Tổng quan',
+    icon: Icons.dashboard_outlined,
+    selectedIcon: Icons.dashboard_rounded,
+  ),
+  _TabConfig(
+    route: AppRoutes.transactions,
+    title: 'Giao dịch',
+    icon: Icons.receipt_long_outlined,
+    selectedIcon: Icons.receipt_long_rounded,
+  ),
+  _TabConfig(
+    route: AppRoutes.statistics,
+    title: 'Thống kê',
+    icon: Icons.pie_chart_outline_rounded,
+    selectedIcon: Icons.pie_chart_rounded,
+  ),
+  _TabConfig(
+    route: AppRoutes.budgets,
+    title: 'Ngân sách',
+    icon: Icons.account_balance_wallet_outlined,
+    selectedIcon: Icons.account_balance_wallet_rounded,
+  ),
+  _TabConfig(
+    route: AppRoutes.settings,
+    title: 'Cài đặt',
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings_rounded,
+  ),
+];
+
+/// Provider cung cấp [GoRouter] cho toàn ứng dụng SpendWise.
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: AppRoutes.overview,
+    routes: [
+      ShellRoute(
+        builder: (context, state, child) {
+          final index = _indexForLocation(state.matchedLocation);
+          final currentTab = _tabs[index];
+
+          return ResponsiveScaffold(
+            title: currentTab.title,
+            currentIndex: index,
+            destinations: [
+              for (final tab in _tabs)
+                AppNavDestination(
+                  label: tab.title,
+                  icon: tab.icon,
+                  selectedIcon: tab.selectedIcon,
+                ),
+            ],
+            onDestinationSelected: (targetIndex) {
+              context.go(_tabs[targetIndex].route);
+            },
+            body: child,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: AppRoutes.overview,
+            builder: (context, state) => const HomePlaceholderScreen(
+              featureTitle: 'Tổng quan',
+              icon: Icons.dashboard_rounded,
+              description:
+                  'Số dư tổng, biến động thu chi và gợi ý tài chính AI đang phát triển.',
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.transactions,
+            builder: (context, state) => const HomePlaceholderScreen(
+              featureTitle: 'Giao dịch',
+              icon: Icons.receipt_long_rounded,
+              description:
+                  'Danh sách giao dịch, nhập nhanh bằng AI và quét hóa đơn đang phát triển.',
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.statistics,
+            builder: (context, state) => const HomePlaceholderScreen(
+              featureTitle: 'Thống kê',
+              icon: Icons.pie_chart_rounded,
+              description:
+                  'Biểu đồ tròn theo danh mục và xu hướng chi tiêu theo tháng đang phát triển.',
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.budgets,
+            builder: (context, state) => const HomePlaceholderScreen(
+              featureTitle: 'Ngân sách',
+              icon: Icons.account_balance_wallet_rounded,
+              description:
+                  'Theo dõi hạn mức và cảnh báo 80% / 100% theo danh mục đang phát triển.',
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.settings,
+            builder: (context, state) => const SettingsScreen(),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.devGallery,
+        builder: (context, state) => const WidgetGalleryScreen(),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: AppErrorView(
+        title: 'Không tìm thấy trang',
+        message: 'Đường dẫn bạn truy cập không tồn tại hoặc đã thay đổi.',
+        retryLabel: 'Về Tổng quan',
+        onRetry: () => context.go(AppRoutes.overview),
+      ),
+    ),
+  );
+});
+
+int _indexForLocation(String location) {
+  for (var i = 0; i < _tabs.length; i++) {
+    if (location == _tabs[i].route) return i;
+  }
+  return 0;
+}
+
+class _TabConfig {
+  const _TabConfig({
+    required this.route,
+    required this.title,
+    required this.icon,
+    required this.selectedIcon,
+  });
+
+  final String route;
+  final String title;
+  final IconData icon;
+  final IconData selectedIcon;
+}
