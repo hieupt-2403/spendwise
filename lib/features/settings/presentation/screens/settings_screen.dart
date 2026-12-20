@@ -12,7 +12,7 @@ import '../../../../core/utils/platform_utils.dart';
 import '../../../../shared/layout/responsive_breakpoints.dart';
 import '../../../../shared/widgets/widgets.dart';
 
-final _categoriesCountProvider = StreamProvider<int>((ref) {
+final categoriesCountProvider = StreamProvider<int>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return db.categoriesDao.watchAll().map((list) => list.length);
 });
@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final notifier = ref.read(themeModeProvider.notifier);
-    final categoriesCount = ref.watch(_categoriesCountProvider);
+    final categoriesCount = ref.watch(categoriesCountProvider);
     final semantic = AppSemanticColors.of(context);
     final isEnvConfigured = AppConfig.isConfigured;
 
