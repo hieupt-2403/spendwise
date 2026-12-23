@@ -28,7 +28,7 @@
 | `021-budgets-saving-goals` | Ngân sách & Mục tiêu tiết kiệm | Kiên | ✅ | ✅ | ✅ | ✅ | — | ✅ | ⬜ | Chờ kiểm thử thủ công (`T027`) | **26/27 (96%)** | `feat/kien-dashboard-analytics` | `flutter analyze` sạch, `flutter test` 92/92 pass |
 | `012-recurring-offline-security` | Giao dịch định kỳ, Nhắc nhở & Khóa PIN/Sinh trắc học | Hiếu | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `BiometricService` & `NotificationService` abstraction |
 | `022-splitbill-export-settings` | Chia tiền nhóm, Xuất file & Cài đặt nâng cao | Kiên | ✅ | ✅ | ✅ | ✅ | — | ✅ | ⬜ | Chờ kiểm thử thủ công (`T012`) | **11/12 (92%)** | `feat/kien-dashboard-analytics` | `flutter analyze` sạch, `flutter test` 95/95 pass; không thêm package mới |
-| `001-auth-cloud-sync` | Xác thực Supabase & Đồng bộ đám mây | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Gắn `user_id` khi Guest → Auth, đồng bộ 11 danh mục mặc định |
+| `001-auth-cloud-sync` | Xác thực Supabase & Đồng bộ đám mây | Dương | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | Đã pass E2E live Web + Supabase Cloud (còn một phần `T062`: Android/Google/Offline) | **61/62 (98%)** | `feat/duong-auth-sync` | `flutter analyze` sạch, `flutter test` 112/112 pass, `flutter build web` & `apk --debug` OK; đã pass live Web ↔ Supabase Cloud (US1/US2/US4/US5 Realtime/US6); còn Android APK, Google OAuth (chưa bật provider) & offline emulation |
 | `002-ai-receipt-ocr` | Quét hóa đơn OCR bằng Gemini AI | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `CameraService` thật từ `011` |
 | `003-ai-nlp-assistant` | Trợ lý AI NLP & Chatbot chi tiêu | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng bảng `ai_chat_messages` |
 
@@ -69,6 +69,25 @@
 - Phase 9: Polish & Kiểm chứng cuối: **3/3**
 
 **Task kiểm thử thủ công**: Không còn task chờ (`T044` đã xác nhận thành công).
+
+</details>
+
+<details>
+<summary><strong>001-auth-cloud-sync — 61/62 task (98%) — Hoàn tất code, test tự động &amp; live E2E Web/Cloud (còn một phần T062)</strong></summary>
+
+*(Đọc từ `specs/001-auth-cloud-sync/tasks.md`)*
+
+- Phase 1: Setup (`supabase_flutter`, `connectivity_plus`, migration Realtime, deep link Android, `RetryPolicy`): **5/5**
+- Phase 2: Foundational (`NetworkStatusService`, `SupabaseGateway`, `ProfilesDao`, `SyncDao`, `SyncTableMapper`, domain models, `AuthErrorMapper`, `routes`, `main.dart`): **14/14**
+- Phase 3: User Story 1 — Chế độ Guest & Router Guard (MVP): **8/8**
+- Phase 4: User Story 2 — Đăng ký / Đăng nhập Email/Password, Xác minh & Quên mật khẩu: **11/11**
+- Phase 5: User Story 3 — Google OAuth PKCE & Lifecycle Cancel Guard: **4/4**
+- Phase 6: User Story 4 — Nâng cấp Guest & Tích hợp tương thích ngược `010`/`011`: **5/5**
+- Phase 7: User Story 5 — Đồng bộ 2 chiều 11 bảng, Pull-First LWW & Realtime: **6/6**
+- Phase 8: User Story 6 — Quản lý Hồ sơ & Đăng xuất an toàn 3 lựa chọn: **5/5**
+- Phase 9: Polish & Kiểm chứng tự động (`T059`–`T061`; còn `T062` kiểm thử thủ công E2E với `.env` Supabase): **3/4**
+
+**Task kiểm thử thủ công**: Giữ mở `T062` — đã pass live Web + Supabase Cloud (`US1`, `US2` Email Sign-Up/In, `US4` nâng cấp Guest & hợp nhất 0 trùng danh mục, `US5` Realtime Web ↔ Cloud `< 5s`, `US6` đổi tên + đăng xuất sạch + cách ly A↔B, Light/Dark & Responsive; 0 console errors); chưa test live `US3` Google OAuth (chưa bật provider), Quên mật khẩu mail thật, Android APK cross-device (không có thiết bị/emulator), và offline emulation.
 
 </details>
 
@@ -127,6 +146,7 @@
 | `2026-12-23` | Hoàn thành Specify, Clarify (5/5 tự chọn), Plan, Research, Data Model, Contracts, Quickstart & Tasks (**27 task**) cho `021-budgets-saving-goals` | Chưa commit (`feat/kien-dashboard-analytics`) |
 | `2026-12-23` | Implement `021-budgets-saving-goals` (`T001`–`T026`, **26/27 task**): mở rộng `BudgetsDao`/`GoalsDao`, `lib/features/budgets/` & `lib/features/goals/`, gắn routes `/budgets` & `/goals/:id`; `flutter analyze` sạch, `flutter test` 92/92 pass | Chưa commit (`feat/kien-dashboard-analytics`) |
 | `2026-12-23` | Hoàn thành Spec Kit & implement `022-splitbill-export-settings` (`T001`–`T011`, **11/12 task**): Split Bills (`/split-bills`, `/split-bills/:id`), CSV Export UTF-8 BOM (`/export`, IO `path_provider` / Web clipboard fallback), gắn vào `SettingsScreen`; `flutter analyze` sạch, `flutter test` 95/95 pass | Chưa commit (`feat/kien-dashboard-analytics`) |
+| `2026-12-23` | Triển khai `001-auth-cloud-sync` (`T001`–`T061`, 61/62 task; thêm `supabase_flutter` + `connectivity_plus`, giữ `schemaVersion = 1` & `20261220000001_initial_schema.sql`): `flutter analyze` sạch, `flutter test` 112/112 pass, `flutter build web` & `apk --debug` OK; đã pass live E2E Web ↔ Supabase Cloud (`US1`/`US2`/`US4`/`US5` Realtime/`US6`, 0 console errors); giữ mở `T062` cho phần chưa test live (Android APK, Google OAuth, Quên mật khẩu, offline emulation) | `feat/duong-auth-sync` |
 
 ---
 
@@ -134,4 +154,3 @@
 
 - Sau mỗi `/speckit-implement`, `/speckit-converge`, merge PR hoặc khi tick task kiểm thử thủ công, cập nhật dòng module tương ứng, số task, và thêm một dòng vào **Nhật ký**.
 - Không sửa số liệu bằng tay không có căn cứ; luôn đếm lại trực tiếp từ `specs/*/tasks.md` và `git log`.
-git switch main

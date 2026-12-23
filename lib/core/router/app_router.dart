@@ -3,6 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/analytics/presentation/screens/analytics_screen.dart';
+import '../../features/auth/data/auth_error_mapper.dart';
+import '../../features/auth/domain/auth_models.dart';
+import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/auth/presentation/screens/auth_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/verify_email_screen.dart';
 import '../../features/budgets/presentation/screens/budgets_hub_screen.dart';
 import '../../features/categories/domain/category_model.dart';
 import '../../features/categories/presentation/screens/categories_screen.dart';
@@ -57,11 +65,114 @@ const List<_TabConfig> _tabs = [
   ),
 ];
 
+/// Notifier cầu nối giúp [GoRouter] phản ứng khi [authSessionProvider] thay đổi mà không dựng lại router.
+class _AuthRouterRefreshNotifier extends ChangeNotifier {
+  void notify() => notifyListeners();
+}
+
 /// Provider cung cấp [GoRouter] cho toàn ứng dụng SpendWise.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = _AuthRouterRefreshNotifier();
+  ref.listen<AuthSession>(authSessionProvider, (_, _) {
+    refreshNotifier.notify();
+  });
+  ref.onDispose(refreshNotifier.dispose);
+
   return GoRouter(
-    initialLocation: AppRoutes.overview,
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final session = ref.read(authSessionProvider);
+      final location = state.matchedLocation;
+      final isAuthRoute = location == AppRoutes.auth ||
+          location == AppRoutes.forgotPassword ||
+          location == AppRoutes.verifyEmail ||
+          location == AppRoutes.resetPassword;
+
+      final callbackErrorCode =
+          state.uri.queryParameters['error_code'] ??
+          state.uri.queryParameters['error'];
+      if (callbackErrorCode != null && callbackErrorCode.isNotEmpty) {
+        final mapped = AuthErrorMapper.mapCallbackError(
+          errorCode: callbackErrorCode,
+          errorDescription: state.uri.queryParameters['error_description'],
+        );
+        if (callbackErrorCode == 'otp_expired' &&
+            location != AppRoutes.forgotPassword) {
+          return AppRoutes.forgotPasswordPath(error: mapped.message);
+        }
+      }
+
+      switch (session.status) {
+        case AuthStatus.initializing:
+          return location == AppRoutes.splash ? null : AppRoutes.splash;
+        case AuthStatus.unauthenticated:
+          if (location == AppRoutes.splash || !isAuthRoute) {
+            return AppRoutes.auth;
+          }
+          return null;
+        case AuthStatus.guest:
+          if (location == AppRoutes.splash) {
+            return AppRoutes.overview;
+          }
+          if (location == AppRoutes.auth) {
+            final isUpgrade = state.uri.queryParameters['mode'] == 'upgrade';
+            return isUpgrade ? null : AppRoutes.overview;
+          }
+          if (location == AppRoutes.resetPassword) {
+            return AppRoutes.overview;
+          }
+          return null;
+        case AuthStatus.authenticated:
+          if (session.isPasswordRecovery) {
+            return location == AppRoutes.resetPassword
+                ? null
+                : AppRoutes.resetPassword;
+          }
+          if (location == AppRoutes.splash || isAuthRoute) {
+            return AppRoutes.overview;
+          }
+          return null;
+      }
+    },
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.auth,
+        builder: (context, state) {
+          final mode = state.uri.queryParameters['mode'] ?? 'login';
+          final email = state.uri.queryParameters['email'];
+          final error = state.uri.queryParameters['error'];
+          return AuthScreen(
+            initialMode: mode,
+            initialEmail: email,
+            initialError: error,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => ForgotPasswordScreen(
+          initialEmail: state.uri.queryParameters['email'],
+          initialError: state.uri.queryParameters['error'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyEmail,
+        builder: (context, state) => VerifyEmailScreen(
+          email: state.uri.queryParameters['email'] ?? '',
+          initialError: state.uri.queryParameters['error'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => ResetPasswordScreen(
+          initialError: state.uri.queryParameters['error'],
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) {
           final index = _indexForLocation(state.matchedLocation);

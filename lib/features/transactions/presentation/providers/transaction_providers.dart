@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/result.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../categories/presentation/providers/category_providers.dart';
 import '../../data/drift_transaction_repository.dart';
 import '../../domain/transaction_aggregator.dart';
@@ -13,7 +14,10 @@ import '../../domain/transaction_repository.dart';
 /// Provider repository giao dịch (dùng chung cho `011`, `020`, `021`, `022`).
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return DriftTransactionRepository(db);
+  return DriftTransactionRepository(
+    db,
+    currentUserIdGetter: () => ref.read(currentUserIdProvider),
+  );
 });
 
 /// Bộ lọc hiện tại của tab Giao dịch (không lưu giữa các lần mở app).

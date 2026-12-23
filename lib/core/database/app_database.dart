@@ -7,8 +7,10 @@ import 'daos/app_settings_dao.dart';
 import 'daos/budgets_dao.dart';
 import 'daos/categories_dao.dart';
 import 'daos/goals_dao.dart';
+import 'daos/profiles_dao.dart';
 import 'daos/recurring_rules_dao.dart';
 import 'daos/split_bills_dao.dart';
+import 'daos/sync_dao.dart';
 import 'daos/transactions_dao.dart';
 import 'daos/wallets_dao.dart';
 import 'tables/ai_chat_messages_table.dart';
@@ -60,6 +62,8 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
     RecurringRulesDao,
     AiChatMessagesDao,
     AppSettingsDao,
+    ProfilesDao,
+    SyncDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
