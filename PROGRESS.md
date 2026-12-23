@@ -16,7 +16,7 @@
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | --- | --- | --- |
 | Foundation | Nền móng (constitution, MASTER.md, Theme, Shared Widgets, DB schema, platform fallback, CI) | Nhóm (Dương) | — | — | — | — | — | ✅ | — | Đã merge vào `dev` | — | `feat/duong-foundation` | Đã merge PR #1 vào `dev` (`6dd412f`) và PR #2 vào `main` (`7200adf`) |
 | `010-wallets-categories` | Quản lý Đa ví và Danh mục Thu/Chi | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Đã merge vào `main` | **43/43 (100%)** | `feat/hieu-wallets-categories` | Đã tick `T043` (`61257ed`); PR #3 & #4 đã merge vào `origin/main` (`2367585`). Cần đồng bộ lại vào `dev` local |
-| `011-transactions-search-filter` | Quản lý Giao dịch Thu/Chi/Chuyển khoản & Tìm kiếm, Lọc | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | Đang làm | **0/44 (0%)** | `feat/hieu-transactions-search-filter` | Đã duyệt thêm `image_picker`, `path_provider`. Đã xong `/speckit-analyze` và sửa 8 lỗi tài liệu (`I1, G1, C1, I2, G2, O1, L1, L2`). Cần merge/rebase `010` trước khi implement |
+| `011-transactions-search-filter` | Quản lý Giao dịch Thu/Chi/Chuyển khoản & Tìm kiếm, Lọc | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Hoàn tất (sẵn sàng mở PR) | **44/44 (100%)** | `feat/hieu-transactions-search-filter` | Converged & đã pass kiểm thử thủ công `T044`. `flutter analyze` sạch, `flutter test` 68/68 pass, `flutter build web` OK |
 | `020-dashboard-analytics` | Dashboard & Biểu đồ phân tích | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng providers báo cáo từ `011` |
 | `021-budgets-saving-goals` | Ngân sách & Mục tiêu tiết kiệm | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Tái sử dụng `IconPicker`/`ColorPicker` (`010`) và `EntityPickerBottomSheet` (`011`) |
 | `012-recurring-offline-security` | Giao dịch định kỳ, Nhắc nhở & Khóa PIN/Sinh trắc học | Hiếu | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `BiometricService` & `NotificationService` abstraction |
@@ -47,21 +47,21 @@
 </details>
 
 <details>
-<summary><strong>011-transactions-search-filter — 0/44 task (0%) — Đã xong Specify/Clarify/Plan/Tasks</strong></summary>
+<summary><strong>011-transactions-search-filter — 44/44 task (100%) — Hoàn tất & sẵn sàng mở PR</strong></summary>
 
 *(Đọc từ `specs/011-transactions-search-filter/tasks.md`)*
 
-- Phase 1: Setup, Package, Helper & Bổ sung DAO (Foundational): **0/9**
-- Phase 2: User Story 1 — Domain, Repository & Providers cho Giao dịch Chi/Thu (P1, MVP): **0/9**
-- Phase 3: Màn nhập và sửa giao dịch Chi/Thu (US1 — P1): **0/3**
-- Phase 4: User Story 2 — Chuyển khoản nội bộ (P1): **0/3**
-- Phase 5: User Story 3 — Danh sách nhóm theo ngày, Phân trang, Chi tiết & Xóa (P2): **0/4**
-- Phase 6: Ảnh đính kèm với `CameraService` thật & Fallback Web (US3): **0/5**
-- Phase 7: User Story 4 — Tìm kiếm không dấu & Bộ lọc đa điều kiện (P2): **0/5**
-- Phase 8: Providers tổng hợp trong `contracts/` cho Dashboard (`020`, `021`, `022`): **0/3**
-- Phase 9: Polish & Kiểm chứng cuối: **0/3**
+- Phase 1: Setup, Package, Helper & Bổ sung DAO (Foundational): **9/9**
+- Phase 2: User Story 1 — Domain, Repository & Providers cho Giao dịch Chi/Thu (P1, MVP): **9/9**
+- Phase 3: Màn nhập và sửa giao dịch Chi/Thu (US1 — P1): **3/3**
+- Phase 4: User Story 2 — Chuyển khoản nội bộ (P1): **3/3**
+- Phase 5: User Story 3 — Danh sách nhóm theo ngày, Phân trang, Chi tiết & Xóa (P2): **4/4**
+- Phase 6: Ảnh đính kèm với `CameraService` thật & Fallback Web (US3): **5/5**
+- Phase 7: User Story 4 — Tìm kiếm không dấu & Bộ lọc đa điều kiện (P2): **5/5**
+- Phase 8: Providers tổng hợp trong `contracts/` cho Dashboard (`020`, `021`, `022`): **3/3**
+- Phase 9: Polish & Kiểm chứng cuối: **3/3**
 
-> **Task kiểm thử thủ công chờ tick sau khi implement**: **`T044`** — Kiểm thử thủ công theo `specs/011-transactions-search-filter/quickstart.md` trên **Chrome** và **Android emulator** (Chi/Thu/Chuyển khoản, tìm không dấu, lọc kết hợp, đính kèm ảnh Web, Light/Dark, responsive, offline/Guest).
+**Task kiểm thử thủ công**: Không còn task chờ (`T044` đã xác nhận thành công).
 
 </details>
 
@@ -112,6 +112,9 @@
 | `2026-12-23` | Merge `feat/hieu-wallets-categories` qua PR #3 và PR #4 lên `origin/main` | `22445f7` (PR #3), `2367585` (PR #4) |
 | `2026-12-23` | Hoàn thành Specify, Clarify (5/5), Plan, Contracts & Tasks (44 task) cho `011-transactions-search-filter`; tạo `PROGRESS.md` | Chưa commit (`feat/hieu-transactions-search-filter`) |
 | `2026-12-23` | Chạy `/speckit-analyze` và sửa 8 điểm tài liệu (`I1, G1, C1, I2, G2, O1, L1, L2`) trong `specs/011-transactions-search-filter/` (tổng số vẫn 44 task) | Chưa commit (`feat/hieu-transactions-search-filter`) |
+| `2026-12-23` | Hoàn thành `/speckit-implement` lượt 1/2 cho `011-transactions-search-filter` (Phase 1–5, `T001`–`T028`, 28/44 task; `flutter analyze` sạch lỗi, `flutter test` 58/58 pass) | Chưa commit (`feat/hieu-transactions-search-filter`) |
+| `2026-12-23` | Hoàn thành `/speckit-converge` cho `011-transactions-search-filter`: triển khai nốt Phase 6–9 (`T029`–`T043`, 43/44 task, còn kiểm thử thủ công `T044`); `flutter analyze` sạch, `flutter test` 68/68 pass, `flutter build web` thành công (Wasm dry run OK) | Chưa commit (`feat/hieu-transactions-search-filter`) |
+| `2026-12-23` | Xác nhận kiểm thử thủ công `T044` thành công — hoàn tất `011-transactions-search-filter` (**44/44 task — 100%**) | Chưa commit (`feat/hieu-transactions-search-filter`) |
 
 ---
 
