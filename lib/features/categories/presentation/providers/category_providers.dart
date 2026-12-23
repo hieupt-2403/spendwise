@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/errors/result.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/drift_category_repository.dart';
 import '../../domain/category_model.dart';
 import '../../domain/category_repository.dart';
@@ -9,7 +10,10 @@ import '../../domain/category_repository.dart';
 /// Provider repository danh mục (dùng chung cho `010`, `011`, `020`).
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   final db = ref.watch(appDatabaseProvider);
-  return DriftCategoryRepository(db);
+  return DriftCategoryRepository(
+    db,
+    currentUserIdGetter: () => ref.read(currentUserIdProvider),
+  );
 });
 
 /// Toàn bộ danh mục đang hoạt động (`011`, `020`).

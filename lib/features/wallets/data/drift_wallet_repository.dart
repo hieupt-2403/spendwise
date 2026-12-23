@@ -13,9 +13,13 @@ import 'wallet_mapper.dart';
 
 /// Triển khai [WalletRepository] dựa trên Drift (`WalletsDao`).
 class DriftWalletRepository implements WalletRepository {
-  DriftWalletRepository(this._db);
+  DriftWalletRepository(
+    this._db, {
+    this._currentUserIdGetter,
+  });
 
   final AppDatabase _db;
+  final String? Function()? _currentUserIdGetter;
 
   @override
   Stream<List<WalletWithBalance>> watchActiveWallets() {
@@ -126,7 +130,7 @@ class DriftWalletRepository implements WalletRepository {
 
       final model = WalletModel(
         id: UuidGenerator.v4(),
-        userId: null,
+        userId: _currentUserIdGetter?.call(),
         name: trimmedName,
         type: type,
         initialBalance: initialBalance,
@@ -208,7 +212,7 @@ class DriftWalletRepository implements WalletRepository {
 
       final updated = WalletModel(
         id: existing.id,
-        userId: existing.userId,
+        userId: existing.userId ?? _currentUserIdGetter?.call(),
         name: trimmedName,
         type: type,
         initialBalance: initialBalance,

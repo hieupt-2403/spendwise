@@ -12,9 +12,13 @@ import 'transaction_mapper.dart';
 
 /// Triển khai [TransactionRepository] sử dụng Drift (offline-first).
 class DriftTransactionRepository implements TransactionRepository {
-  DriftTransactionRepository(this._db);
+  DriftTransactionRepository(
+    this._db, {
+    this._currentUserIdGetter,
+  });
 
   final AppDatabase _db;
+  final String? Function()? _currentUserIdGetter;
 
   static String _lastWalletKey(TransactionType type) =>
       'last_${type.dbValue}_wallet_id';
@@ -293,6 +297,7 @@ class DriftTransactionRepository implements TransactionRepository {
         final id = UuidGenerator.v4();
         final companion = TransactionMapper.toInsertCompanion(
           id: id,
+          userId: _currentUserIdGetter?.call(),
           type: type,
           amount: amount,
           walletId: walletId,

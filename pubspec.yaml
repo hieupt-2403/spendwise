@@ -44,6 +44,8 @@ dependencies:
   drift_flutter: ^0.3.1
   image_picker: ^1.2.4
   path_provider: ^2.1.7
+  supabase_flutter: ^2.18.6
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:
