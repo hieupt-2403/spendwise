@@ -83,6 +83,73 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               const AppSectionHeader(
+                title: 'Quản lý Dữ liệu',
+                subtitle: 'Ví tiền và danh mục thu/chi dùng chung toàn ứng dụng',
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.interactive,
+                onTap: () => context.push(AppRoutes.wallets),
+                child: Row(
+                  children: [
+                    const CategoryIcon(
+                      icon: Icons.account_balance_wallet_rounded,
+                      colorIndex: 1,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Quản lý ví',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Tiền mặt, ngân hàng, ví điện tử và tổng tài sản',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.interactive,
+                onTap: () => context.push(AppRoutes.categories),
+                child: Row(
+                  children: [
+                    const CategoryIcon(
+                      icon: Icons.category_rounded,
+                      colorIndex: 0,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Danh mục thu/chi',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Tùy chỉnh danh mục, biểu tượng và màu sắc',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              const AppSectionHeader(
                 title: 'Công cụ Phát triển',
                 subtitle: 'Kiểm tra trực quan toàn bộ Shared Widgets',
               ),

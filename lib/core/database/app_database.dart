@@ -87,6 +87,7 @@ class AppDatabase extends _$AppDatabase {
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          await _seedDefaultCategories();
         },
       );
 
@@ -123,7 +124,7 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// Seed 10 danh mục mặc định khớp `supabase/seed.sql` và `MASTER.md` mục 7.2.
+  /// Seed 11 danh mục mặc định khớp `supabase/seed.sql` và `specs/010-wallets-categories`.
   Future<void> _seedDefaultCategories() async {
     final now = DateTime.now();
     final defaults = [
@@ -215,6 +216,15 @@ class AppDatabase extends _$AppDatabase {
         icon: 'category',
         color: '#475569',
         sortOrder: 10,
+        now: now,
+      ),
+      _defaultCategory(
+        id: '00000000-0000-4000-8000-000000000011',
+        name: 'Khác',
+        type: 'income',
+        icon: 'category',
+        color: '#475569',
+        sortOrder: 11,
         now: now,
       ),
     ];
