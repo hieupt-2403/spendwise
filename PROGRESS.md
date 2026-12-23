@@ -1,5 +1,12 @@
 # Theo dõi Tiến độ Dự án SpendWise
 
+## Ghi chú bàn giao (23/12/2026)
+- Đã xong: nền móng, 010 (đã merge), 011 (code xong, CHƯA test tay, CHƯA converge).
+- Chưa làm: 020, 021, 022, 012 (Kiên làm 020-022; 012, 001, 002, 003 cần phân người).
+- Việc đầu tiên của Kiên: test tay 011 theo specs/011-transactions-search-filter/quickstart.md, tick task thủ công, rồi bắt đầu 020.
+- Package đã duyệt: image_picker, path_provider (011); fl_chart (020, dự kiến).
+- Lưu ý: nhánh main và dev từng lệch nhau, luôn kéo dev mới trước khi tách nhánh.
+
 ## 1. Tổng quan
 
 - **Tên ứng dụng**: SpendWise — Ứng dụng Quản lý chi tiêu thông minh tích hợp AI
@@ -122,3 +129,4 @@
 
 - Sau mỗi `/speckit-implement`, `/speckit-converge`, merge PR hoặc khi tick task kiểm thử thủ công, cập nhật dòng module tương ứng, số task, và thêm một dòng vào **Nhật ký**.
 - Không sửa số liệu bằng tay không có căn cứ; luôn đếm lại trực tiếp từ `specs/*/tasks.md` và `git log`.
+git switch main
