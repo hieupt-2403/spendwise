@@ -1,0 +1,120 @@
+# Theo dõi Tiến độ Dự án SpendWise
+
+## 1. Tổng quan
+
+- **Tên ứng dụng**: SpendWise — Ứng dụng Quản lý chi tiêu thông minh tích hợp AI
+- **Tech stack**: Flutter (Dart `^3.14.0`), Material 3, Riverpod (`flutter_riverpod`), `go_router`, Drift (SQLite + WASM/Web), Supabase (PostgreSQL + RLS), Gemini API, `google_fonts` (`Be Vietnam Pro`), `intl` (`vi_VN`), `equatable`
+- **Ngày cập nhật gần nhất**: `2026-12-23`
+- **Nhánh đang làm**: `feat/hieu-transactions-search-filter` (tách từ `dev` tại `6dd412f`)
+- **Tài liệu chuẩn**: [constitution.md](.specify/memory/constitution.md) · [MASTER.md](design-system/spendwise/MASTER.md) · [db-schema.md](docs/db-schema.md)
+
+---
+
+## 2. Bảng Module
+
+| ID / Module | Tên tính năng | Phụ trách | Specify | Clarify | Plan | Tasks | Analyze | Implement | Converge | Trạng thái | Tiến độ task | Nhánh git | Ghi chú |
+| --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | --- | --- | --- |
+| Foundation | Nền móng (constitution, MASTER.md, Theme, Shared Widgets, DB schema, platform fallback, CI) | Nhóm (Dương) | — | — | — | — | — | ✅ | — | Đã merge vào `dev` | — | `feat/duong-foundation` | Đã merge PR #1 vào `dev` (`6dd412f`) và PR #2 vào `main` (`7200adf`) |
+| `010-wallets-categories` | Quản lý Đa ví và Danh mục Thu/Chi | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Đã merge vào `main` | **43/43 (100%)** | `feat/hieu-wallets-categories` | Đã tick `T043` (`61257ed`); PR #3 & #4 đã merge vào `origin/main` (`2367585`). Cần đồng bộ lại vào `dev` local |
+| `011-transactions-search-filter` | Quản lý Giao dịch Thu/Chi/Chuyển khoản & Tìm kiếm, Lọc | Hiếu | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | Đang làm | **0/44 (0%)** | `feat/hieu-transactions-search-filter` | Đã duyệt thêm `image_picker`, `path_provider`. Cần merge/rebase `010` trước khi implement |
+| `020-dashboard-analytics` | Dashboard & Biểu đồ phân tích | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng providers báo cáo từ `011` |
+| `021-budgets-saving-goals` | Ngân sách & Mục tiêu tiết kiệm | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Tái sử dụng `IconPicker`/`ColorPicker` (`010`) và `EntityPickerBottomSheet` (`011`) |
+| `012-recurring-offline-security` | Giao dịch định kỳ, Nhắc nhở & Khóa PIN/Sinh trắc học | Hiếu | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `BiometricService` & `NotificationService` abstraction |
+| `022-splitbill-export-settings` | Chia tiền nhóm, Xuất file & Cài đặt nâng cao | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `FileExportService` abstraction |
+| `001-auth-cloud-sync` | Xác thực Supabase & Đồng bộ đám mây | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Gắn `user_id` khi Guest → Auth, đồng bộ 11 danh mục mặc định |
+| `002-ai-receipt-ocr` | Quét hóa đơn OCR bằng Gemini AI | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `CameraService` thật từ `011` |
+| `003-ai-nlp-assistant` | Trợ lý AI NLP & Chatbot chi tiêu | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng bảng `ai_chat_messages` |
+
+---
+
+## 3. Chi tiết Task theo Module
+
+<details>
+<summary><strong>010-wallets-categories — 43/43 task (100%) — Đã hoàn tất & merge</strong></summary>
+
+*(Đọc từ nhánh `feat/hieu-wallets-categories:specs/010-wallets-categories/tasks.md`)*
+
+- Phase 1: Setup & Bổ sung DAO (Foundational): **5/5**
+- Phase 2: Shared Widgets — IconPicker & ColorPicker: **5/5**
+- Phase 3: User Story 1 — Quản lý Ví & Tổng tài sản (P1, MVP): **11/11**
+- Phase 4: User Story 3 — Lưu trữ, Khôi phục, Xóa mềm & Kéo thả Ví (P2): **5/5**
+- Phase 5: User Story 2 — Quản lý Danh mục Thu/Chi (P1): **10/10**
+- Phase 6: Route & Điểm truy cập từ tab Cài đặt (US4): **3/3**
+- Phase 7: Polish, Docs & Kiểm chứng cuối: **4/4**
+
+**Task kiểm thử thủ công**: Không còn task chờ (`T043` đã được tick `[x]` trong commit `61257ed`).
+
+</details>
+
+<details>
+<summary><strong>011-transactions-search-filter — 0/44 task (0%) — Đã xong Specify/Clarify/Plan/Tasks</strong></summary>
+
+*(Đọc từ `specs/011-transactions-search-filter/tasks.md`)*
+
+- Phase 1: Setup, Package, Helper & Bổ sung DAO (Foundational): **0/9**
+- Phase 2: User Story 1 — Domain, Repository & Providers cho Giao dịch Chi/Thu (P1, MVP): **0/9**
+- Phase 3: Màn nhập và sửa giao dịch Chi/Thu (US1 — P1): **0/3**
+- Phase 4: User Story 2 — Chuyển khoản nội bộ (P1): **0/3**
+- Phase 5: User Story 3 — Danh sách nhóm theo ngày, Phân trang, Chi tiết & Xóa (P2): **0/4**
+- Phase 6: Ảnh đính kèm với `CameraService` thật & Fallback Web (US3): **0/5**
+- Phase 7: User Story 4 — Tìm kiếm không dấu & Bộ lọc đa điều kiện (P2): **0/5**
+- Phase 8: Providers tổng hợp trong `contracts/` cho Dashboard (`020`, `021`, `022`): **0/3**
+- Phase 9: Polish & Kiểm chứng cuối: **0/3**
+
+> **Task kiểm thử thủ công chờ tick sau khi implement**: **`T044`** — Kiểm thử thủ công theo `specs/011-transactions-search-filter/quickstart.md` trên **Chrome** và **Android emulator** (Chi/Thu/Chuyển khoản, tìm không dấu, lọc kết hợp, đính kèm ảnh Web, Light/Dark, responsive, offline/Guest).
+
+</details>
+
+---
+
+## 4. Việc cần làm tiếp (Ưu tiên)
+
+1. **Đồng bộ nhánh `010` về `dev` và rebase/merge vào `feat/hieu-transactions-search-filter`** để có code ví/danh mục (`walletsProvider`, `categoriesProvider`, `allWalletsMapProvider`, `allCategoriesMapProvider`) trước khi chạy `/speckit-implement` cho `011`.
+2. **Chạy `/speckit-analyze` (tùy chọn) rồi `/speckit-implement` cho `specs/011-transactions-search-filter`** (`T001`–`T043`, thêm đúng 2 package đã duyệt `image_picker`, `path_provider`).
+3. **Kiểm thử thủ công `T044` của `011`** trên Chrome & Android emulator, chạy `/speckit-converge`, cập nhật lại `PROGRESS.md` rồi mở PR vào `dev`.
+4. **Khởi động `020-dashboard-analytics` (Kiên)** và **`001-auth-cloud-sync` (Dương)** song song ngay sau khi `011` cung cấp xong `contracts/` báo cáo.
+
+---
+
+## 5. Vấn đề và Quyết định
+
+| Ngày | Hạng mục | Quyết định / Vấn đề đang mở | Trạng thái |
+| --- | --- | --- | --- |
+| `2026-12-20` | Constitution & Design System | Ban hành Hiến pháp `v1.0.0` và `design-system/spendwise/MASTER.md` (`Be Vietnam Pro`, Material 3, Light/Dark, WCAG AA) | Đã chốt |
+| `2026-12-20` | DB Schema (`docs/db-schema.md`) | Drift `schemaVersion = 1` (SQLite/WASM Web), khóa chính UUID v4, số tiền VND nguyên, soft delete, số dư tính động từ `initial_balance + transactions` | Đã chốt |
+| `2026-12-23` | `010` Seed danh mục mặc định | Bổ sung danh mục thứ 11 `"Khác"` loại `income` (`00000000-0000-4000-8000-000000000011`) — cả Chi và Thu đều có `"Khác"` không thể ẩn/xóa/đổi loại | Đã chốt |
+| `2026-12-23` | `010` Quy tắc Ví & Danh mục | Tối đa `20` ví active; tên ví `1–30` ký tự, tên danh mục `1–24` ký tự; `initial_balance >= 0` (trống = `0 ₫`); số dư hiện tại cho âm (màu `danger`); khóa đổi loại ví/danh mục khi có tx | Đã chốt |
+| `2026-12-23` | `011` Packages đã duyệt | Team Lead duyệt thêm đúng 2 package: `image_picker`, `path_provider` (chưa cài vào `pubspec.yaml`, sẽ chạy ở `T001` khi implement `011`) | Đã duyệt |
+| `2026-12-23` | `011` Quy tắc Giao dịch & Ảnh | VND `1..999_999_999_999`; không chọn ngày tương lai; ghi chú `<= 200` ký tự; khóa loại khi sửa; phân trang `30`/trang; debounce `300ms`; không lưu bộ lọc; ảnh nén `1280px`/`quality 80` (Android lưu file, Web lưu data URI `<= 1.5 MB`); không đổi `schemaVersion` | Đã chốt |
+| `2026-12-23` | **Vấn đề mở**: Đồng bộ nhánh git | Nhánh `feat/hieu-transactions-search-filter` và `dev` local chưa chứa merge của `010-wallets-categories` (hiện đang ở `origin/main` commit `2367585`) | Cần xử lý |
+
+---
+
+## 6. Checklist Bảo vệ (CLO)
+
+| CLO | Hạng mục hồ sơ | Trạng thái | Ghi chú |
+| --- | --- | --- | --- |
+| **CLO1** | Báo cáo đồ án (kiến trúc, phân tích thiết kế, DB schema, Spec Kit) | Chưa làm | — |
+| **CLO2** | Slide thuyết trình | Chưa làm | — |
+| **CLO3** | Video demo backup (Android + Web) | Chưa làm | — |
+| **CLO4** | Bằng chứng commit/PR/Trello & bảng testcase Android + Web | Chưa làm | — |
+
+---
+
+## 7. Nhật ký
+
+| Ngày | Việc đã làm | Commit / PR liên quan |
+| --- | --- | --- |
+| `2026-12-20` | Khởi tạo dự án Flutter + cấu trúc Spec Kit | `85d999f` |
+| `2026-12-20` | Hoàn thành nền móng: constitution v1.0.0, MASTER.md, Theme, Shared Widgets, DB schema, platform abstractions, CI/PR template | `f1dbce2`, `5aff8ee` |
+| `2026-12-20` | Merge PR #1 (`feat/duong-foundation`) vào `dev` và PR #2 (`dev`) vào `main` | `6dd412f` (PR #1), `7200adf` (PR #2) |
+| `2026-12-23` | Hoàn thành đặc tả, kế hoạch, implement & test module `010-wallets-categories` (43/43 task) | `4f0541a`, `61257ed` |
+| `2026-12-23` | Merge `feat/hieu-wallets-categories` qua PR #3 và PR #4 lên `origin/main` | `22445f7` (PR #3), `2367585` (PR #4) |
+| `2026-12-23` | Hoàn thành Specify, Clarify (5/5), Plan, Contracts & Tasks (44 task) cho `011-transactions-search-filter`; tạo `PROGRESS.md` | Chưa commit (`feat/hieu-transactions-search-filter`) |
+
+---
+
+## 8. Quy tắc Bảo trì
+
+- Sau mỗi `/speckit-implement`, `/speckit-converge`, merge PR hoặc khi tick task kiểm thử thủ công, cập nhật dòng module tương ứng, số task, và thêm một dòng vào **Nhật ký**.
+- Không sửa số liệu bằng tay không có căn cứ; luôn đếm lại trực tiếp từ `specs/*/tasks.md` và `git log`.
