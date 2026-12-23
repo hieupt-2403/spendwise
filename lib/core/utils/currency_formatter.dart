@@ -64,4 +64,36 @@ abstract final class CurrencyFormatter {
     if (digitsOnly.isEmpty) return 0;
     return int.tryParse(digitsOnly) ?? 0;
   }
+
+  /// Định dạng rút gọn có kiểm soát cho nhãn trục Y biểu đồ (`0`, `500k`, `1,2 tr`, `1,5 tỷ`).
+  ///
+  /// Theo `MASTER.md` mục 3.3 — KHÔNG dùng cho `TransactionTile` hoặc KPI chính.
+  static String formatCompactVnd(num amount) {
+    final rounded = amount.round();
+    if (rounded == 0) return '0';
+    final sign = rounded < 0 ? '-' : '';
+    final abs = rounded.abs();
+
+    if (abs < 1000) {
+      return '$sign$abs';
+    }
+    if (abs < 1000000) {
+      final value = abs / 1000;
+      return '$sign${_formatCompactDecimal(value)}k';
+    }
+    if (abs < 1000000000) {
+      final value = abs / 1000000;
+      return '$sign${_formatCompactDecimal(value)} tr';
+    }
+    final value = abs / 1000000000;
+    return '$sign${_formatCompactDecimal(value)} tỷ';
+  }
+
+  static String _formatCompactDecimal(double value) {
+    final isWhole = (value - value.roundToDouble()).abs() < 0.05;
+    if (isWhole || value >= 100) {
+      return value.round().toString();
+    }
+    return value.toStringAsFixed(1).replaceAll('.', ',');
+  }
 }

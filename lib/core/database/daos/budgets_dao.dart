@@ -18,6 +18,44 @@ class BudgetsDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  Stream<List<Budget>> watchByMonth(DateTime startMonth) {
+    final normalized = DateTime(startMonth.year, startMonth.month, 1);
+    return (select(budgets)
+          ..where(
+            (b) =>
+                b.deletedAt.isNull() & b.startMonth.equals(normalized),
+          )
+          ..orderBy([(b) => OrderingTerm.asc(b.createdAt)]))
+        .watch();
+  }
+
+  Stream<Budget?> watchById(String id) {
+    return (select(budgets)
+          ..where((b) => b.id.equals(id) & b.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
+  Future<Budget?> getById(String id) {
+    return (select(budgets)
+          ..where((b) => b.id.equals(id) & b.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
+  Future<Budget?> findActiveByCategoryAndMonth({
+    required String categoryId,
+    required DateTime startMonth,
+  }) {
+    final normalized = DateTime(startMonth.year, startMonth.month, 1);
+    return (select(budgets)
+          ..where(
+            (b) =>
+                b.deletedAt.isNull() &
+                b.categoryId.equals(categoryId) &
+                b.startMonth.equals(normalized),
+          ))
+        .getSingleOrNull();
+  }
+
   Future<int> insertBudget(BudgetsCompanion entry) {
     return into(budgets).insert(entry);
   }

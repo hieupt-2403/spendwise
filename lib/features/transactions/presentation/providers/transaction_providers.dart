@@ -333,6 +333,19 @@ final categoryExpenseTotalsProvider =
   },
 );
 
+/// Tổng thu theo từng danh mục trong `[start, end]` (dùng cho Pie chart `020`).
+final categoryIncomeTotalsProvider =
+    StreamProvider.family<List<CategoryExpenseTotal>, DateRangeQuery>(
+  (ref, query) {
+    return ref.watch(transactionRepositoryProvider).watchCategoryTotalsByType(
+          start: query.start,
+          end: query.end,
+          type: TransactionType.income,
+          walletIds: query.walletIds,
+        );
+  },
+);
+
 /// Tổng chi của **1 danh mục** trong khoảng ngày (suy ra từ [categoryExpenseTotalsProvider]),
 /// dùng cho cảnh báo ngân sách `80% / 100%` ở module `021`.
 final categoryExpenseTotalProvider =

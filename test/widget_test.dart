@@ -6,7 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/app.dart';
 import 'package:spendwise/features/auth/domain/auth_models.dart';
 import 'package:spendwise/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spendwise/features/categories/presentation/providers/category_providers.dart';
+import 'package:spendwise/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:spendwise/features/settings/presentation/screens/settings_screen.dart';
+import 'package:spendwise/features/transactions/domain/transaction_filter.dart';
+import 'package:spendwise/features/wallets/presentation/providers/wallet_providers.dart';
 
 class _GuestAuthSessionController extends AuthSessionController {
   @override
@@ -32,6 +36,14 @@ void main() {
         overrides: [
           authSessionProvider.overrideWith(_GuestAuthSessionController.new),
           categoriesCountProvider.overrideWith((ref) => Stream.value(10)),
+          walletsProvider.overrideWith((ref) => Stream.value(const [])),
+          archivedWalletsProvider.overrideWith((ref) => Stream.value(const [])),
+          categoriesProvider.overrideWith((ref) => Stream.value(const [])),
+          archivedCategoriesProvider.overrideWith((ref) => Stream.value(const [])),
+          currentMonthSummaryProvider
+              .overrideWithValue(const AsyncData(TransactionSummary.zero)),
+          dashboardRecentTransactionsProvider
+              .overrideWithValue(const AsyncData([])),
         ],
         child: const SpendWiseApp(),
       ),
@@ -39,10 +51,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Tổng quan — Đang phát triển'), findsOneWidget);
-    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Tổng số dư tài sản'), findsOneWidget);
+    expect(find.text('Menu'), findsOneWidget);
 
-    await tester.tap(find.text('Cài đặt'));
+    await tester.tap(find.text('Menu'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -52,6 +64,8 @@ void main() {
     );
     expect(find.text('Widget Gallery'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Widget Gallery'));
+    await tester.pump();
     await tester.tap(find.text('Widget Gallery'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

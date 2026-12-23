@@ -149,6 +149,68 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.interactive,
+                onTap: () => context.push(AppRoutes.splitBills),
+                child: Row(
+                  children: [
+                    const CategoryIcon(
+                      icon: Icons.groups_rounded,
+                      colorIndex: 4,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Chia tiền nhóm',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Tạo hóa đơn, chia đều và theo dõi ai đã trả',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.interactive,
+                onTap: () => context.push(AppRoutes.exportData),
+                child: Row(
+                  children: [
+                    const CategoryIcon(
+                      icon: Icons.file_download_outlined,
+                      colorIndex: 6,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Xuất báo cáo giao dịch',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Tải báo cáo HTML trực quan (in PDF) hoặc tệp CSV cho Excel',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.xl),
               const AppSectionHeader(
                 title: 'Công cụ Phát triển',

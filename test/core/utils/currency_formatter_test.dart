@@ -68,5 +68,16 @@ void main() {
       expect(CurrencyFormatter.parseVndInput('1.250.000'), 1250000);
       expect(CurrencyFormatter.parseVndInput(''), 0);
     });
+
+    test('formatCompactVnd rút gọn chuẩn cho trục Y biểu đồ', () {
+      expect(CurrencyFormatter.formatCompactVnd(0), '0');
+      expect(CurrencyFormatter.formatCompactVnd(500), '500');
+      expect(CurrencyFormatter.formatCompactVnd(500000), '500k');
+      expect(CurrencyFormatter.formatCompactVnd(1250000), '1,3 tr');
+      expect(CurrencyFormatter.formatCompactVnd(1200000), '1,2 tr');
+      expect(CurrencyFormatter.formatCompactVnd(2000000), '2 tr');
+      expect(CurrencyFormatter.formatCompactVnd(1500000000), '1,5 tỷ');
+      expect(CurrencyFormatter.formatCompactVnd(-500000), '-500k');
+    });
   });
 }

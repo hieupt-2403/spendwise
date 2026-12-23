@@ -114,7 +114,8 @@ class WalletsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Tính số dư hiện tại = `initial_balance` + tổng biến động giao dịch chưa xóa.
+  /// Tính số dư hiện tại = `initial_balance` + tổng biến động giao dịch chưa xóa
+  /// - tổng các khoản nạp vào mục tiêu tiết kiệm từ ví này.
   Future<int> computeBalance(String walletId) async {
     final wallet = await getById(walletId);
     if (wallet == null) return 0;
@@ -127,7 +128,19 @@ class WalletsDao extends DatabaseAccessor<AppDatabase>
           ))
         .get();
 
-    return _foldBalance(wallet.initialBalance, walletId, txList);
+    final contributions = await (db.select(db.savingGoalContributions)
+          ..where(
+            (c) => c.deletedAt.isNull() & c.walletId.equals(walletId),
+          ))
+        .get();
+
+    var contributedTotal = 0;
+    for (final c in contributions) {
+      contributedTotal += c.amount;
+    }
+
+    return _foldBalance(wallet.initialBalance, walletId, txList) -
+        contributedTotal;
   }
 
   /// Theo dõi số dư ví theo thời gian thực.

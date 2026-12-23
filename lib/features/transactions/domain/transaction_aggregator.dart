@@ -109,15 +109,21 @@ List<TransactionDayGroup> groupTransactionsByLocalDay(
   return result;
 }
 
-/// Tổng chi theo từng danh mục (chỉ tính `expense`, giảm dần theo tổng tiền).
-List<CategoryExpenseTotal> aggregateExpenseByCategory(
-  List<TransactionModel> items,
-) {
+/// Tổng hợp theo từng danh mục cho [type] (`expense` hoặc `income`).
+///
+/// Trả về danh sách rỗng nếu [type] là [TransactionType.transfer].
+/// Sắp xếp giảm dần theo `totalAmount`, sau đó tăng dần theo `categoryId`.
+List<CategoryExpenseTotal> aggregateCategoryTotalsByType(
+  List<TransactionModel> items, {
+  required TransactionType type,
+}) {
+  if (type == TransactionType.transfer) return const [];
+
   final totals = <String, int>{};
   final counts = <String, int>{};
 
   for (final tx in items) {
-    if (tx.isDeleted || tx.type != TransactionType.expense) continue;
+    if (tx.isDeleted || tx.type != type) continue;
     final categoryId = tx.categoryId;
     if (categoryId == null) continue;
     totals[categoryId] = (totals[categoryId] ?? 0) + tx.amount;
@@ -140,6 +146,12 @@ List<CategoryExpenseTotal> aggregateExpenseByCategory(
   });
   return list;
 }
+
+/// Tổng chi theo từng danh mục (chỉ tính `expense`, giảm dần theo tổng tiền).
+List<CategoryExpenseTotal> aggregateExpenseByCategory(
+  List<TransactionModel> items,
+) =>
+    aggregateCategoryTotalsByType(items, type: TransactionType.expense);
 
 /// Gom tổng thu / chi theo ngày, tuần hoặc tháng theo múi giờ địa phương.
 List<CashFlowBucket> aggregateCashFlowBuckets(

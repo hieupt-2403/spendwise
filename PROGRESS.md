@@ -12,7 +12,7 @@
 - **Tên ứng dụng**: SpendWise — Ứng dụng Quản lý chi tiêu thông minh tích hợp AI
 - **Tech stack**: Flutter (Dart `^3.14.0`), Material 3, Riverpod (`flutter_riverpod`), `go_router`, Drift (SQLite + WASM/Web), Supabase (PostgreSQL + RLS), Gemini API, `google_fonts` (`Be Vietnam Pro`), `intl` (`vi_VN`), `equatable`
 - **Ngày cập nhật gần nhất**: `2026-12-23`
-- **Nhánh đang làm**: `feat/hieu-transactions-search-filter` (tách từ `dev` tại `6dd412f`)
+- **Nhánh đang làm**: `feat/kien-dashboard-analytics` (tách từ `dev` tại `288b263`)
 - **Tài liệu chuẩn**: [constitution.md](.specify/memory/constitution.md) · [MASTER.md](design-system/spendwise/MASTER.md) · [db-schema.md](docs/db-schema.md)
 
 ---
@@ -24,10 +24,10 @@
 | Foundation | Nền móng (constitution, MASTER.md, Theme, Shared Widgets, DB schema, platform fallback, CI) | Nhóm (Dương) | — | — | — | — | — | ✅ | — | Đã merge vào `dev` | — | `feat/duong-foundation` | Đã merge PR #1 vào `dev` (`6dd412f`) và PR #2 vào `main` (`7200adf`) |
 | `010-wallets-categories` | Quản lý Đa ví và Danh mục Thu/Chi | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Đã merge vào `main` | **43/43 (100%)** | `feat/hieu-wallets-categories` | Đã tick `T043` (`61257ed`); PR #3 & #4 đã merge vào `origin/main` (`2367585`). Cần đồng bộ lại vào `dev` local |
 | `011-transactions-search-filter` | Quản lý Giao dịch Thu/Chi/Chuyển khoản & Tìm kiếm, Lọc | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Hoàn tất (sẵn sàng mở PR) | **44/44 (100%)** | `feat/hieu-transactions-search-filter` | Converged & đã pass kiểm thử thủ công `T044`. `flutter analyze` sạch, `flutter test` 68/68 pass, `flutter build web` OK |
-| `020-dashboard-analytics` | Dashboard & Biểu đồ phân tích | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng providers báo cáo từ `011` |
-| `021-budgets-saving-goals` | Ngân sách & Mục tiêu tiết kiệm | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Tái sử dụng `IconPicker`/`ColorPicker` (`010`) và `EntityPickerBottomSheet` (`011`) |
+| `020-dashboard-analytics` | Dashboard & Biểu đồ phân tích | Kiên | ✅ | ✅ | ✅ | ✅ | — | ✅ | ⬜ | Chờ kiểm thử thủ công (`T034`) | **33/34 (97%)** | `feat/kien-dashboard-analytics` | `flutter analyze` sạch, `flutter test` 88/88 pass, `flutter build web` OK |
+| `021-budgets-saving-goals` | Ngân sách & Mục tiêu tiết kiệm | Kiên | ✅ | ✅ | ✅ | ✅ | — | ✅ | ⬜ | Chờ kiểm thử thủ công (`T027`) | **26/27 (96%)** | `feat/kien-dashboard-analytics` | `flutter analyze` sạch, `flutter test` 92/92 pass |
 | `012-recurring-offline-security` | Giao dịch định kỳ, Nhắc nhở & Khóa PIN/Sinh trắc học | Hiếu | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `BiometricService` & `NotificationService` abstraction |
-| `022-splitbill-export-settings` | Chia tiền nhóm, Xuất file & Cài đặt nâng cao | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `FileExportService` abstraction |
+| `022-splitbill-export-settings` | Chia tiền nhóm, Xuất file & Cài đặt nâng cao | Kiên | ✅ | ✅ | ✅ | ✅ | — | ✅ | ⬜ | Chờ kiểm thử thủ công (`T012`) | **11/12 (92%)** | `feat/kien-dashboard-analytics` | `flutter analyze` sạch, `flutter test` 95/95 pass; không thêm package mới |
 | `001-auth-cloud-sync` | Xác thực Supabase & Đồng bộ đám mây | Dương | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | Đã pass E2E live Web + Supabase Cloud (còn một phần `T062`: Android/Google/Offline) | **61/62 (98%)** | `feat/duong-auth-sync` | `flutter analyze` sạch, `flutter test` 112/112 pass, `flutter build web` & `apk --debug` OK; đã pass live Web ↔ Supabase Cloud (US1/US2/US4/US5 Realtime/US6); còn Android APK, Google OAuth (chưa bật provider) & offline emulation |
 | `002-ai-receipt-ocr` | Quét hóa đơn OCR bằng Gemini AI | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `CameraService` thật từ `011` |
 | `003-ai-nlp-assistant` | Trợ lý AI NLP & Chatbot chi tiêu | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng bảng `ai_chat_messages` |
@@ -141,6 +141,11 @@
 | `2026-12-23` | Hoàn thành `/speckit-implement` lượt 1/2 cho `011-transactions-search-filter` (Phase 1–5, `T001`–`T028`, 28/44 task; `flutter analyze` sạch lỗi, `flutter test` 58/58 pass) | Chưa commit (`feat/hieu-transactions-search-filter`) |
 | `2026-12-23` | Hoàn thành `/speckit-converge` cho `011-transactions-search-filter`: triển khai nốt Phase 6–9 (`T029`–`T043`, 43/44 task, còn kiểm thử thủ công `T044`); `flutter analyze` sạch, `flutter test` 68/68 pass, `flutter build web` thành công (Wasm dry run OK) | Chưa commit (`feat/hieu-transactions-search-filter`) |
 | `2026-12-23` | Xác nhận kiểm thử thủ công `T044` thành công — hoàn tất `011-transactions-search-filter` (**44/44 task — 100%**) | Chưa commit (`feat/hieu-transactions-search-filter`) |
+| `2026-12-23` | Hoàn thành Specify, Clarify (5/5 tự chọn), Plan, Research, Data Model, Contracts, Quickstart & Tasks (**34 task**) cho `020-dashboard-analytics` | Chưa commit (`feat/kien-dashboard-analytics`) |
+| `2026-12-23` | Implement `020-dashboard-analytics` (`T001`–`T033`, **33/34 task**): cài `fl_chart`, mở rộng nhẹ `011` (`categoryIncomeTotalsProvider`), 3 chart widgets dùng chung, `DashboardScreen` & `AnalyticsScreen`, gắn routes `/` & `/statistics`, sửa lỗi cursor assertion ở `AppAmountField`; `flutter analyze` sạch, `flutter test` 88/88 pass, `flutter build web` OK | Chưa commit (`feat/kien-dashboard-analytics`) |
+| `2026-12-23` | Hoàn thành Specify, Clarify (5/5 tự chọn), Plan, Research, Data Model, Contracts, Quickstart & Tasks (**27 task**) cho `021-budgets-saving-goals` | Chưa commit (`feat/kien-dashboard-analytics`) |
+| `2026-12-23` | Implement `021-budgets-saving-goals` (`T001`–`T026`, **26/27 task**): mở rộng `BudgetsDao`/`GoalsDao`, `lib/features/budgets/` & `lib/features/goals/`, gắn routes `/budgets` & `/goals/:id`; `flutter analyze` sạch, `flutter test` 92/92 pass | Chưa commit (`feat/kien-dashboard-analytics`) |
+| `2026-12-23` | Hoàn thành Spec Kit & implement `022-splitbill-export-settings` (`T001`–`T011`, **11/12 task**): Split Bills (`/split-bills`, `/split-bills/:id`), CSV Export UTF-8 BOM (`/export`, IO `path_provider` / Web clipboard fallback), gắn vào `SettingsScreen`; `flutter analyze` sạch, `flutter test` 95/95 pass | Chưa commit (`feat/kien-dashboard-analytics`) |
 | `2026-12-23` | Triển khai `001-auth-cloud-sync` (`T001`–`T061`, 61/62 task; thêm `supabase_flutter` + `connectivity_plus`, giữ `schemaVersion = 1` & `20261220000001_initial_schema.sql`): `flutter analyze` sạch, `flutter test` 112/112 pass, `flutter build web` & `apk --debug` OK; đã pass live E2E Web ↔ Supabase Cloud (`US1`/`US2`/`US4`/`US5` Realtime/`US6`, 0 console errors); giữ mở `T062` cho phần chưa test live (Android APK, Google OAuth, Quên mật khẩu, offline emulation) | `feat/duong-auth-sync` |
 
 ---

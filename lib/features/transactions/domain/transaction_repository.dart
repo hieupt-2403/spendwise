@@ -63,6 +63,15 @@ abstract interface class TransactionRepository {
     Set<String> walletIds = const {},
   });
 
+  /// Tổng thu hoặc tổng chi theo từng danh mục trong `[start, end]`.
+  /// Loại trừ giao dịch đã xóa mềm và `transfer`.
+  Stream<List<CategoryExpenseTotal>> watchCategoryTotalsByType({
+    required DateTime start,
+    required DateTime end,
+    required TransactionType type,
+    Set<String> walletIds = const {},
+  });
+
   /// Tổng chi theo từng danh mục trong `[start, end]` (chỉ tính `expense`, giảm dần theo số tiền).
   Stream<List<CategoryExpenseTotal>> watchExpenseTotalsByCategory({
     required DateTime start,

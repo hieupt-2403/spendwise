@@ -531,24 +531,42 @@ class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Stream<List<CategoryExpenseTotal>> watchExpenseTotalsByCategory({
+  Stream<List<CategoryExpenseTotal>> watchCategoryTotalsByType({
     required DateTime start,
     required DateTime end,
+    required TransactionType type,
     Set<String> walletIds = const {},
   }) {
+    if (type == TransactionType.transfer) {
+      return Stream.value(const []);
+    }
     return _db.transactionsDao
         .watchByDateRange(
           startUtc: start.toUtc(),
           endUtc: end.toUtc(),
           walletIds: walletIds,
-          types: const {'expense'},
+          types: {type.dbValue},
         )
         .map(
-          (rows) => aggregateExpenseByCategory(
+          (rows) => aggregateCategoryTotalsByType(
             rows.map(TransactionMapper.fromRow).toList(),
+            type: type,
           ),
         );
   }
+
+  @override
+  Stream<List<CategoryExpenseTotal>> watchExpenseTotalsByCategory({
+    required DateTime start,
+    required DateTime end,
+    Set<String> walletIds = const {},
+  }) =>
+      watchCategoryTotalsByType(
+        start: start,
+        end: end,
+        type: TransactionType.expense,
+        walletIds: walletIds,
+      );
 
   @override
   Stream<List<CashFlowBucket>> watchCashFlowBuckets({

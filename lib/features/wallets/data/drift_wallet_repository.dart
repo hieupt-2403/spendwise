@@ -40,20 +40,29 @@ class DriftWalletRepository implements WalletRepository {
     final walletsStream =
         _db.walletsDao.watchAll(includeArchived: includeArchived);
     final txsStream = _db.walletsDao.watchAllTransactionsForBalance();
+    final contributionsStream = _db.goalsDao.watchAllActiveContributions();
 
-    return _combineLatest(
+    return _combineLatest3(
       walletsStream,
       txsStream,
-      (wallets, transactions) {
+      contributionsStream,
+      (wallets, transactions, contributions) {
         final entries =
             transactions.map(WalletMapper.toTransactionEntry).toList();
+        final contributedByWallet = <String, int>{};
+        for (final c in contributions) {
+          final wId = c.walletId;
+          if (wId == null || wId.isEmpty) continue;
+          contributedByWallet[wId] = (contributedByWallet[wId] ?? 0) + c.amount;
+        }
         return wallets.map((row) {
           final model = WalletMapper.toDomain(row);
-          final balance = calculateWalletBalance(
+          final txBalance = calculateWalletBalance(
             initialBalance: model.initialBalance,
             walletId: model.id,
             transactions: entries,
           );
+          final balance = txBalance - (contributedByWallet[model.id] ?? 0);
           final hasTx = walletHasAnyTransaction(
             walletId: model.id,
             transactions: entries,
@@ -375,23 +384,27 @@ class DriftWalletRepository implements WalletRepository {
   }
 }
 
-/// Kết hợp hai stream mà không cần thêm package `rxdart`.
-Stream<R> _combineLatest<A, B, R>(
+/// Kết hợp ba stream mà không cần thêm package `rxdart`.
+Stream<R> _combineLatest3<A, B, C, R>(
   Stream<A> streamA,
   Stream<B> streamB,
-  R Function(A a, B b) combiner,
+  Stream<C> streamC,
+  R Function(A a, B b, C c) combiner,
 ) {
   late StreamController<R> controller;
   StreamSubscription<A>? subA;
   StreamSubscription<B>? subB;
+  StreamSubscription<C>? subC;
   A? latestA;
   B? latestB;
+  C? latestC;
   var hasA = false;
   var hasB = false;
+  var hasC = false;
 
   void emit() {
-    if (hasA && hasB && !controller.isClosed) {
-      controller.add(combiner(latestA as A, latestB as B));
+    if (hasA && hasB && hasC && !controller.isClosed) {
+      controller.add(combiner(latestA as A, latestB as B, latestC as C));
     }
   }
 
@@ -413,10 +426,19 @@ Stream<R> _combineLatest<A, B, R>(
         },
         onError: controller.addError,
       );
+      subC = streamC.listen(
+        (value) {
+          latestC = value;
+          hasC = true;
+          emit();
+        },
+        onError: controller.addError,
+      );
     },
     onCancel: () async {
       await subA?.cancel();
       await subB?.cancel();
+      await subC?.cancel();
     },
   );
 
