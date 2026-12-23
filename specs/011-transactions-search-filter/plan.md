@@ -6,7 +6,7 @@
 
 ## Summary
 
-Triển khai tính năng **Quản lý Giao dịch Thu / Chi / Chuyển khoản và Tìm kiếm, Lọc** (dải số `011` của Hiếu) trên nền tảng Android và Web theo mô hình offline-first. Tái sử dụng hoàn toàn bảng Drift `transactions`/`app_settings`, `Theme`/`MASTER.md`, `Shared Widgets`, `Result<T>`, `CameraService` và các public provider của module `010`. Tích hợp 2 package đã được Team Lead duyệt (`image_picker`, `path_provider`) cho ảnh hóa đơn (nén `maxWidth: 1280, imageQuality: 80`; mobile lưu file, Web lưu data URI giới hạn `1.5 MB`). Cung cấp đầy đủ API/Provider tổng hợp (`periodSummaryProvider`, `categoryExpenseTotalsProvider`, `cashFlowBucketsProvider`, `topExpensesProvider`, `recentTransactionsProvider`) để module `020`/`021`/`022` của Kiên dùng thẳng mà không phải sửa code của `011`.
+Triển khai tính năng **Quản lý Giao dịch Thu / Chi / Chuyển khoản và Tìm kiếm, Lọc** (dải số `011` của Hiếu) trên nền tảng Android và Web theo mô hình offline-first. Tái sử dụng hoàn toàn bảng Drift `transactions`/`app_settings`, `Theme`/`MASTER.md`, `Shared Widgets`, `Result<T>`, `CameraService` và các public provider của module `010`. Tích hợp 2 package đã được Team Lead duyệt (`image_picker`, `path_provider`) cho ảnh hóa đơn (nén `maxWidth: 1280, imageQuality: 80`; mobile lưu file, Web lưu data URI giới hạn `1.5 MB`). Cung cấp đầy đủ API/Provider tổng hợp (`periodSummaryProvider`, `categoryExpenseTotalsProvider`, `categoryExpenseTotalProvider`, `cashFlowBucketsProvider`, `topExpensesProvider`, `recentTransactionsProvider`) để module `020`/`021`/`022` của Kiên dùng thẳng mà không phải sửa code của `011`.
 
 ## Technical Context
 

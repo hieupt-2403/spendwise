@@ -20,7 +20,7 @@
 - **Decision**:
   - Truy vấn phân trang theo thứ tự ổn định `(occurred_at DESC, id DESC)` với `pageSize = 30` (`LIMIT/OFFSET` ở SQLite khi không có keyword; cắt slice ở tầng repository khi có keyword).
   - Hàm tính **tổng thu / tổng chi / số giao dịch** (`TransactionSummary`) của tập kết quả lọc và **tổng theo từng ngày** (`TransactionDayGroup`) chạy tách biệt với trang đang tải (không cộng dồn thủ công từ `List` trên UI).
-  - `TransactionListNotifier` hỗ trợ `loadMore()` (gọi khi người dùng cuộn gần cuối danh sách) và giữ nguyên độ mượt của `ListView.builder` / `SliverList`.
+  - `PagedTransactionsNotifier` (`pagedTransactionsProvider`) hỗ trợ `loadMore()` (gọi khi người dùng cuộn gần cuối danh sách) và giữ nguyên độ mượt của `ListView.builder` / `SliverList`.
 - **Rationale**: Đảm bảo `totalIncome`, `totalExpense`, `matchingCount` luôn đúng tuyệt đối trên toàn bộ tập khớp bộ lọc dù mới tải trang 1 (`30` mục).
 - **Alternatives considered**: Keyset pagination `(occurred_at, id)` cũng hợp lệ nhưng `LIMIT/OFFSET` đơn giản hơn khi xử lý song song trường hợp có keyword filter và reset nhanh về trang 0 mỗi khi bộ lọc đổi.
 
@@ -33,7 +33,7 @@
 
 - **Decision**: Sử dụng đúng 2 package đã được Team Lead duyệt (`image_picker`, `path_provider`), bọc toàn bộ trong lớp `CameraService` sẵn có ở `lib/core/platform/camera_service.dart` (tách implementation qua conditional import / `kIsWeb`):
   - **Camera & Thư viện**: Mở rộng interface thêm tùy chọn nguồn ảnh (`ReceiptImageSource.camera` / `ReceiptImageSource.gallery`), giữ mặc định tương thích ngược cho chữ ký cũ `pickReceiptImage()`. Gọi `ImagePicker().pickImage(source: ..., maxWidth: 1280, maxHeight: 1280, imageQuality: 80)`.
-  - **Android / Mobile**: Lưu bytes vào thư mục tài liệu ứng dụng qua `getApplicationDocumentsDirectory()` tại `receipts/<uuid>.jpg`, và chỉ lưu **đường dẫn tệp** vào `transactions.attachment_path`. Khi xóa ảnh đính kèm hoặc thay ảnh mới trên giao dịch, cố gắng dọn file cũ (bọc `try/catch`, không crash nếu file đã mất).
+  - **Android / Mobile**: Lưu bytes vào thư mục tài liệu ứng dụng qua `getApplicationDocumentsDirectory()` tại `receipts/<uuid>.jpg`, và chỉ lưu **đường dẫn tệp** vào `transactions.attachment_path`. Khi người dùng **thay ảnh mới hoặc gỡ ảnh** trên form sửa, gọi `CameraService.deleteReceiptImage(oldPath)` bọc trong `try/catch` (lỗi dọn file không được làm hỏng việc lưu giao dịch). Khi **soft delete** giao dịch, **GIỮ NGUYÊN** file ảnh để không mất dữ liệu khi đồng bộ hoặc khôi phục ở module `001`.
   - **Web**: Không có hệ thống file cục bộ → chuyển bytes đã nén thành chuỗi `data:image/jpeg;base64,...` (kiểm tra giới hạn an toàn **`<= 1.5 MB`** bytes trước khi mã hóa) và lưu trực tiếp trong `transactions.attachment_path` của Drift (IndexedDB/WASM). Khi chọn Camera trên Web mà trình duyệt không hỗ trợ hoặc từ chối quyền, tự fallback sang thông báo tiếng Việt thân thiện kèm nút **Chọn ảnh từ máy**, tuyệt đối không crash.
   - Mọi thao tác trả `Result<PickedReceiptImage>` / `Result<String>` (`Success` / `Failure`), không ném exception ra UI.
 - **Rationale**: Không thêm package nén ảnh thứ 3 (`flutter_image_compress`), tận dụng luôn `maxWidth`/`imageQuality` tích hợp của `image_picker`, hoạt động offline trên cả Android và Web.
@@ -41,7 +41,7 @@
 
 ## 5. Lưu ví & danh mục dùng gần nhất (`app_settings`)
 
-- **Decision**: Tái sử dụng bảng `app_settings` (`AppSettingsDao`) đã có với 4 khóa:
+- **Decision**: Tái sử dụng bảng `app_settings` (`AppSettingsDao`) đã có với **6 khóa**:
   - `last_expense_wallet_id`, `last_expense_category_id`
   - `last_income_wallet_id`, `last_income_category_id`
   - `last_transfer_from_wallet_id`, `last_transfer_to_wallet_id`

@@ -69,7 +69,7 @@ Tab **Giao dịch** hiển thị toàn bộ giao dịch được nhóm theo từ
 **Acceptance Scenarios**:
 
 1. **Given** ngày `23/12/2026` có 1 khoản thu `2.000.000 ₫`, 1 khoản chi `150.000 ₫` và 1 chuyển khoản `500.000 ₫`, **When** người dùng mở tab **Giao dịch**, **Then** nhóm ngày `23/12/2026` hiển thị tổng thu `+2.000.000 ₫` và tổng chi `-150.000 ₫` (không cộng khoản chuyển khoản `500.000 ₫`).
-2. **Given** người dùng đang tạo giao dịch trên trình duyệt **Web** (không có camera trực tiếp), **When** người dùng bấm nút đính kèm ảnh hóa đơn, **Then** ứng dụng không crash, gọi qua lớp `CameraService` stub/fallback hiện tại và hiển thị thông báo tiếng Việt thân thiện (không hỗ trợ camera trên nền tảng này; sẵn sàng để `002` tích hợp thư viện chụp/chọn ảnh thật).
+2. **Given** người dùng đang tạo giao dịch trên trình duyệt **Web** (không có camera trực tiếp), **When** người dùng bấm nút đính kèm ảnh hóa đơn, **Then** giao dịch gọi qua lớp `CameraService` dùng `image_picker` để chụp/chọn ảnh từ máy và xem trước; trên Web cho chọn ảnh từ máy; khi camera không khả dụng hoặc bị từ chối quyền thì hiển thị thông báo tiếng Việt thân thiện, không crash.
 3. **Given** một giao dịch đã có ảnh đính kèm, **When** người dùng mở màn hình **Chi tiết giao dịch**, **Then** người dùng xem lại được ảnh đính kèm (có thể phóng to xem rõ hoặc xóa ảnh khi sửa giao dịch).
 
 ---

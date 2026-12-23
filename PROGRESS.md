@@ -16,7 +16,7 @@
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- | --- | --- | --- |
 | Foundation | Nền móng (constitution, MASTER.md, Theme, Shared Widgets, DB schema, platform fallback, CI) | Nhóm (Dương) | — | — | — | — | — | ✅ | — | Đã merge vào `dev` | — | `feat/duong-foundation` | Đã merge PR #1 vào `dev` (`6dd412f`) và PR #2 vào `main` (`7200adf`) |
 | `010-wallets-categories` | Quản lý Đa ví và Danh mục Thu/Chi | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Đã merge vào `main` | **43/43 (100%)** | `feat/hieu-wallets-categories` | Đã tick `T043` (`61257ed`); PR #3 & #4 đã merge vào `origin/main` (`2367585`). Cần đồng bộ lại vào `dev` local |
-| `011-transactions-search-filter` | Quản lý Giao dịch Thu/Chi/Chuyển khoản & Tìm kiếm, Lọc | Hiếu | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | ⬜ | Đang làm | **0/44 (0%)** | `feat/hieu-transactions-search-filter` | Đã duyệt thêm `image_picker`, `path_provider`. Cần merge/rebase `010` trước khi implement |
+| `011-transactions-search-filter` | Quản lý Giao dịch Thu/Chi/Chuyển khoản & Tìm kiếm, Lọc | Hiếu | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | ⬜ | Đang làm | **0/44 (0%)** | `feat/hieu-transactions-search-filter` | Đã duyệt thêm `image_picker`, `path_provider`. Đã xong `/speckit-analyze` và sửa 8 lỗi tài liệu (`I1, G1, C1, I2, G2, O1, L1, L2`). Cần merge/rebase `010` trước khi implement |
 | `020-dashboard-analytics` | Dashboard & Biểu đồ phân tích | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng providers báo cáo từ `011` |
 | `021-budgets-saving-goals` | Ngân sách & Mục tiêu tiết kiệm | Kiên | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Tái sử dụng `IconPicker`/`ColorPicker` (`010`) và `EntityPickerBottomSheet` (`011`) |
 | `012-recurring-offline-security` | Giao dịch định kỳ, Nhắc nhở & Khóa PIN/Sinh trắc học | Hiếu | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `BiometricService` & `NotificationService` abstraction |
@@ -70,7 +70,7 @@
 ## 4. Việc cần làm tiếp (Ưu tiên)
 
 1. **Đồng bộ nhánh `010` về `dev` và rebase/merge vào `feat/hieu-transactions-search-filter`** để có code ví/danh mục (`walletsProvider`, `categoriesProvider`, `allWalletsMapProvider`, `allCategoriesMapProvider`) trước khi chạy `/speckit-implement` cho `011`.
-2. **Chạy `/speckit-analyze` (tùy chọn) rồi `/speckit-implement` cho `specs/011-transactions-search-filter`** (`T001`–`T043`, thêm đúng 2 package đã duyệt `image_picker`, `path_provider`).
+2. **Chạy `/speckit-implement` cho `specs/011-transactions-search-filter`** (`T001`–`T043`, thêm đúng 2 package đã duyệt `image_picker`, `path_provider`).
 3. **Kiểm thử thủ công `T044` của `011`** trên Chrome & Android emulator, chạy `/speckit-converge`, cập nhật lại `PROGRESS.md` rồi mở PR vào `dev`.
 4. **Khởi động `020-dashboard-analytics` (Kiên)** và **`001-auth-cloud-sync` (Dương)** song song ngay sau khi `011` cung cấp xong `contracts/` báo cáo.
 
@@ -111,6 +111,7 @@
 | `2026-12-23` | Hoàn thành đặc tả, kế hoạch, implement & test module `010-wallets-categories` (43/43 task) | `4f0541a`, `61257ed` |
 | `2026-12-23` | Merge `feat/hieu-wallets-categories` qua PR #3 và PR #4 lên `origin/main` | `22445f7` (PR #3), `2367585` (PR #4) |
 | `2026-12-23` | Hoàn thành Specify, Clarify (5/5), Plan, Contracts & Tasks (44 task) cho `011-transactions-search-filter`; tạo `PROGRESS.md` | Chưa commit (`feat/hieu-transactions-search-filter`) |
+| `2026-12-23` | Chạy `/speckit-analyze` và sửa 8 điểm tài liệu (`I1, G1, C1, I2, G2, O1, L1, L2`) trong `specs/011-transactions-search-filter/` (tổng số vẫn 44 task) | Chưa commit (`feat/hieu-transactions-search-filter`) |
 
 ---
 

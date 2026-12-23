@@ -44,7 +44,7 @@ description: "Task list for feature 011-transactions-search-filter (Quản lý G
 ### Tests cho User Story 1
 
 - [ ] T010 [P] [US1] Viết unit test hàm thuần `transaction_aggregator.dart` (nhóm theo ngày local kể cả `00:05`/`23:55`, tổng thu/chi loại trừ chuyển khoản, category totals, cashflow buckets ngày/tuần/tháng, top N khoản chi) trong `test/features/transactions/transaction_aggregator_test.dart`
-- [ ] T011 [P] [US1] Viết unit test `DriftTransactionRepository` với `NativeDatabase.memory()` (thêm chi/thu, sửa số tiền & đổi ví, xóa mềm hoàn lại số dư ví, chặn `amount <= 0` / `> 999_999_999_999`, chặn ngày tương lai, chặn ghi chú `> 200` ký tự, khóa đổi loại khi sửa, lưu/đọc ví & danh mục gần nhất từ `app_settings`) trong `test/features/transactions/drift_transaction_repository_test.dart`
+- [ ] T011 [P] [US1] Viết unit test `DriftTransactionRepository` với `NativeDatabase.memory()` (thêm chi/thu, sửa số tiền & đổi ví, sửa giao dịch cũ thuộc ví hoặc danh mục đã lưu trữ mà vẫn giữ nguyên các trường đó khi chỉ đổi số tiền/ghi chú, xóa mềm hoàn lại số dư ví, chặn `amount <= 0` / `> 999_999_999_999`, chặn ngày tương lai, chặn ghi chú `> 200` ký tự, khóa đổi loại khi sửa, lưu/đọc ví & danh mục gần nhất từ `app_settings`) trong `test/features/transactions/drift_transaction_repository_test.dart`
 
 ### Implementation cho User Story 1
 
@@ -53,7 +53,7 @@ description: "Task list for feature 011-transactions-search-filter (Quản lý G
 - [ ] T014 [P] [US1] Tạo các hàm thuần nhóm ngày, tính summary, `aggregateExpenseByCategory`, `aggregateCashFlowBuckets`, `resolveDatePresetBounds` trong `lib/features/transactions/domain/transaction_aggregator.dart` (phụ thuộc T012, T013)
 - [ ] T015 [P] [US1] Tạo interface `TransactionRepository` (đủ cả CRUD + Reporting APIs theo `contracts/transactions_contracts.md`) trong `lib/features/transactions/domain/transaction_repository.dart` (phụ thuộc T012, T013)
 - [ ] T016 [P] [US1] Tạo `transaction_mapper.dart` ánh xạ Drift `Transaction` ↔ `TransactionModel` (chuyển UTC khi lưu) trong `lib/features/transactions/data/transaction_mapper.dart` (phụ thuộc T012)
-- [ ] T017 [US1] Triển khai `DriftTransactionRepository` (phần CRUD Chi/Thu, validation đầy đủ, `_db.transaction(...)`, lưu/đọc `app_settings`, trả `Result<T>`) trong `lib/features/transactions/data/drift_transaction_repository.dart` (phụ thuộc T002, T005, T012–T016)
+- [ ] T017 [US1] Triển khai `DriftTransactionRepository` (phần CRUD Chi/Thu, validation đầy đủ, `_db.transaction(...)`, lưu/đọc `app_settings`, trả `Result<T>`; khi soft delete **giữ nguyên** `attachmentPath`/file ảnh để bảo toàn đồng bộ & khôi phục ở module `001`) trong `lib/features/transactions/data/drift_transaction_repository.dart` (phụ thuộc T002, T005, T012–T016)
 - [ ] T018 [US1] Tạo `transactionRepositoryProvider`, `transactionFilterProvider`, `transactionsProvider`, `pagedTransactionsProvider`, `groupedTransactionsProvider`, `transactionByIdProvider`, `transactionControllerProvider` trong `lib/features/transactions/presentation/providers/transaction_providers.dart` (phụ thuộc T017)
 
 **Checkpoint**: Tầng nghiệp vụ Chi/Thu hoàn tất và số dư ví `010` tự động phản ứng qua Drift stream.
@@ -90,8 +90,8 @@ description: "Task list for feature 011-transactions-search-filter (Quản lý G
 
 - [ ] T025 [P] [US3] Tạo `TransactionDayHeader` (hiển thị ngày địa phương `Hôm nay`/`Hôm qua`/`dd/MM/yyyy` + tổng Thu `+... ₫` và tổng Chi `-... ₫` dùng `tabular figures`) trong `lib/features/transactions/presentation/widgets/transaction_day_header.dart`
 - [ ] T026 [US3] Tạo `TransactionsScreen` (dùng `TransactionTile`, `TransactionDayHeader`, `ScrollController` gọi `loadMore()` khi gần cuối danh sách, đủ trạng thái `AppLoading`, `AppEmptyState` `"Chưa có giao dịch"`, `AppErrorView` kèm nút Thử lại) trong `lib/features/transactions/presentation/screens/transactions_screen.dart` (phụ thuộc T018, T025)
-- [ ] T027 [US3] Tạo `TransactionDetailScreen` (hiển thị đầy đủ số tiền, loại, ví nguồn/đích, danh mục kể cả đã lưu trữ, ngày giờ theo múi giờ local, ghi chú đầy đủ, nguồn nhập, nút Sửa và Xóa có `AppDialog` xác nhận + `AppLoading`/`AppErrorView`/`AppEmptyState`) trong `lib/features/transactions/presentation/screens/transaction_detail_screen.dart` (phụ thuộc T018)
-- [ ] T028 [US3] Đăng ký routes `/transactions/new`, `/transactions/:id`, `/transactions/:id/edit` và thay placeholder tab Giao dịch trong `lib/core/router/routes.dart` & `lib/core/router/app_router.dart` (phụ thuộc T019, T026, T027)
+- [ ] T027 [US3] Tạo `TransactionDetailScreen` (hiển thị đầy đủ số tiền, loại, ví nguồn/đích, danh mục kể cả đã lưu trữ, ngày giờ theo múi giờ local, ghi chú đầy đủ, nguồn nhập, nút Sửa và Xóa có `AppDialog` xác nhận + `AppLoading`/`AppErrorView`/`AppEmptyState`; khi soft delete giữ nguyên file ảnh để không mất dữ liệu đồng bộ `001`) trong `lib/features/transactions/presentation/screens/transaction_detail_screen.dart` (phụ thuộc T018)
+- [ ] T028 [US3] Đăng ký routes `/transactions/new`, `/transactions/:id`, `/transactions/:id/edit` cùng đủ 3 helper (`transactionNewPath`, `transactionDetailPath`, `transactionEditPath`) trong `lib/core/router/routes.dart` và thay placeholder tab Giao dịch trong `lib/core/router/app_router.dart` (phụ thuộc T019, T026, T027)
 
 **Checkpoint**: Điều hướng trọn vẹn Danh sách → Tạo mới → Chi tiết → Sửa → Xóa mềm.
 
@@ -102,9 +102,9 @@ description: "Task list for feature 011-transactions-search-filter (Quản lý G
 **Goal**: Tích hợp `image_picker` (`maxWidth/maxHeight = 1280`, `imageQuality = 80`) và `path_provider` (Android lưu file cục bộ, Web lưu data URI `<= 1.5 MB`), có UI xem trước/gỡ/phóng to ảnh và fallback an toàn trên Web/từ chối quyền.
 
 - [ ] T029 [P] [US3] Tạo `lib/core/platform/camera_storage_io.dart` (lưu/xóa file ảnh trong `getApplicationDocumentsDirectory()/receipts/<uuid>.jpg`) và `lib/core/platform/camera_storage_web.dart` (kiểm tra `<= 1.5 MB`, encode/decode `data:image/jpeg;base64,...`)
-- [ ] T030 [US3] Mở rộng `lib/core/platform/camera_service.dart` và tạo `lib/core/platform/camera_service_impl.dart` (dùng `image_picker`, conditional import `camera_storage_io.dart` / `camera_storage_web.dart`, bắt `PlatformException`/từ chối quyền trả `Result.failure` thân thiện, fallback chọn ảnh từ máy trên Web)
+- [ ] T030 [US3] Mở rộng `lib/core/platform/camera_service.dart` và tạo `lib/core/platform/camera_service_impl.dart` (dùng `image_picker`, conditional import `camera_storage_io.dart` / `camera_storage_web.dart`, bắt `PlatformException`/từ chối quyền trả `Result.failure` thân thiện, fallback chọn ảnh từ máy trên Web; `CameraServiceImpl.pickReceiptImage()` giữ nguyên chữ ký cũ và ủy quyền sang `pickImage(source: ReceiptImageSource.gallery)`; giữ nguyên constructor/stub dùng trong `test/core/platform/platform_services_test.dart` để test cũ không gãy)
 - [ ] T031 [P] [US3] Tạo `lib/features/transactions/presentation/widgets/receipt_image_preview.dart` (hỗ trợ hiển thị cả file path trên Android lẫn data URI trên Web, xem phóng to trong dialog, nút gỡ ảnh khi sửa, fallback icon lỗi nếu file không còn tồn tại)
-- [ ] T032 [US3] Tích hợp chọn/chụp/xem trước/gỡ ảnh đính kèm vào `TransactionFormScreen` và hiển thị phóng to trong `TransactionDetailScreen` (phụ thuộc T030, T031)
+- [ ] T032 [US3] Tích hợp chọn/chụp/xem trước/gỡ ảnh đính kèm vào `TransactionFormScreen` và hiển thị phóng to trong `TransactionDetailScreen`; khi thay ảnh mới hoặc gỡ ảnh trên form sửa thì gọi `CameraService.deleteReceiptImage(oldPath)` bọc `try/catch` (lỗi dọn file không làm hỏng việc lưu giao dịch); khi soft delete giao dịch giữ nguyên file ảnh (phụ thuộc T030, T031)
 - [ ] T033 [P] [US3] Bổ sung test fallback an toàn cho `CameraService` (từ chối quyền, vượt `1.5 MB` trên Web) trong `test/core/platform/platform_services_test.dart`
 
 **Checkpoint**: Ảnh đính kèm hoạt động an toàn trên Android & Web, không crash.
@@ -119,7 +119,7 @@ description: "Task list for feature 011-transactions-search-filter (Quản lý G
 - [ ] T035 [P] [US4] Tạo `TransactionFilterSheet` (preset `Hôm nay`, `7 ngày`, `Tháng này`, `Tháng trước`, `Tùy chọn`, loại giao dịch, nhiều ví/danh mục có nhãn `(Đã lưu trữ)`, khoảng số tiền `min–max` kèm validation chặn `from > to` và `min > max`) trong `lib/features/transactions/presentation/widgets/transaction_filter_sheet.dart` (phụ thuộc T008, T018)
 - [ ] T036 [US4] Tích hợp thanh tìm kiếm (`debounce 300ms`), nút mở `TransactionFilterSheet`, `FilterChipBar`, dòng tổng **Thu / Chi / Số giao dịch** của kết quả lọc và 2 trạng thái rỗng riêng (**"Chưa có giao dịch"** vs **"Không có kết quả phù hợp"**) vào `lib/features/transactions/presentation/screens/transactions_screen.dart` (phụ thuộc T007, T034, T035)
 - [ ] T037 [P] [US4] Viết test lọc & phân trang `30` mục/trang với Drift in-memory (gồm case `2.000` giao dịch, tìm không dấu `"ca phe"` / `"an uong"`, kết hợp AND, chuyển khoản khi lọc ví & danh mục, lọc mục đã lưu trữ, kiểm tra tổng hợp trên toàn bộ tập lọc) trong `test/features/transactions/drift_transaction_repository_test.dart`
-- [ ] T038 [P] [US4] Viết widget test cho `TransactionsScreen` (nhóm theo ngày, loading/empty chưa có giao dịch/empty không có kết quả/error, hiển thị chip lọc và gỡ từng chip) trong `test/features/transactions/transactions_screen_test.dart` (phụ thuộc T036)
+- [ ] T038 [P] [US4] Viết widget test cho `TransactionsScreen` (nhóm theo ngày, loading/empty chưa có giao dịch/empty không có kết quả/error, hiển thị chip lọc và gỡ từng chip), validation `from > to` & `min > max` trên `TransactionFilterSheet`, và hộp thoại xác nhận xóa trên `TransactionDetailScreen` trong `test/features/transactions/transactions_screen_test.dart` (phụ thuộc T027, T036)
 
 **Checkpoint**: Tìm kiếm & lọc đa điều kiện hoàn chỉnh, cuộn mượt với hàng nghìn bản ghi.
 
@@ -130,8 +130,8 @@ description: "Task list for feature 011-transactions-search-filter (Quản lý G
 **Goal**: Bổ sung đầy đủ API/Provider báo cáo theo đúng `contracts/transactions_contracts.md` để Kiên dùng thẳng cho Dashboard, Biểu đồ, Ngân sách và Chia tiền nhóm.
 
 - [ ] T039 [P] [US5] Triển khai các hàm `watchSummary`, `watchExpenseTotalsByCategory`, `watchCashFlowBuckets`, `watchTopExpenses`, `watchRecentTransactions` (đảm bảo loại trừ `transfer` và `deletedAt != null`) trong `lib/features/transactions/data/drift_transaction_repository.dart`
-- [ ] T040 [US5] Khai báo `DateRangeQuery`, `CashFlowQuery`, `TopExpensesQuery` (`Equatable`) và 5 public providers `periodSummaryProvider`, `categoryExpenseTotalsProvider`, `cashFlowBucketsProvider`, `topExpensesProvider`, `recentTransactionsProvider` trong `lib/features/transactions/presentation/providers/transaction_providers.dart` (phụ thuộc T039)
-- [ ] T041 [P] [US5] Viết unit test cho toàn bộ 5 hàm/provider tổng hợp (kiểm chứng `transfer` không bị cộng vào thu/chi, top N giảm dần, buckets ngày/tuần/tháng đúng múi giờ) trong `test/features/transactions/transaction_reporting_test.dart` (phụ thuộc T039, T040)
+- [ ] T040 [US5] Khai báo `DateRangeQuery`, `CategoryDateRangeQuery`, `CashFlowQuery`, `TopExpensesQuery` (`Equatable`) và 6 public providers `periodSummaryProvider`, `categoryExpenseTotalsProvider`, `categoryExpenseTotalProvider` (suy ra từ `categoryExpenseTotalsProvider`, trả `AsyncValue<int>` cho `021` cảnh báo ngân sách `80%/100%`), `cashFlowBucketsProvider`, `topExpensesProvider`, `recentTransactionsProvider` trong `lib/features/transactions/presentation/providers/transaction_providers.dart` (phụ thuộc T039)
+- [ ] T041 [P] [US5] Viết unit test cho toàn bộ 6 hàm/provider tổng hợp (kiểm chứng `transfer` không bị cộng vào thu/chi, `categoryExpenseTotalProvider` trả đúng tổng chi 1 danh mục trong tháng và `0` khi chưa có chi tiêu, top N giảm dần, buckets ngày/tuần/tháng đúng múi giờ) trong `test/features/transactions/transaction_reporting_test.dart` (phụ thuộc T039, T040)
 
 **Checkpoint**: Contract báo cáo cho `020`, `021`, `022` sẵn sàng và đã được kiểm chứng tự động.
 

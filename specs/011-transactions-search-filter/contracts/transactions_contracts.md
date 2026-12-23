@@ -117,13 +117,15 @@ abstract interface class TransactionRepository {
 
 Tham số dùng Value Object `Equatable`:
 - `DateRangeQuery({required DateTime start, required DateTime end, Set<String> walletIds = const {}})`
+- `CategoryDateRangeQuery({required String categoryId, required DateTime start, required DateTime end, Set<String> walletIds = const {}})`
 - `CashFlowQuery({required DateTime start, required DateTime end, required TimeGranularity granularity, Set<String> walletIds = const {}})`
 - `TopExpensesQuery({required DateTime start, required DateTime end, int limit = 5, Set<String> walletIds = const {}})`
 
 | Provider | Kiểu trả về | Consumer chính |
 | --- | --- | --- |
 | `periodSummaryProvider(DateRangeQuery)` | `StreamProvider.family<TransactionSummary, DateRangeQuery>` | `020` KPI Thu / Chi / Thu-Chi; `022` báo cáo |
-| `categoryExpenseTotalsProvider(DateRangeQuery)` | `StreamProvider.family<List<CategoryExpenseTotal>, DateRangeQuery>` | `020` Pie chart; `021` tính tiến độ ngân sách |
+| `categoryExpenseTotalsProvider(DateRangeQuery)` | `StreamProvider.family<List<CategoryExpenseTotal>, DateRangeQuery>` | `020` Pie chart; `021` tổng hợp danh mục |
+| `categoryExpenseTotalProvider(CategoryDateRangeQuery)` | `Provider.family<AsyncValue<int>, CategoryDateRangeQuery>` | `021` tính tiến độ & cảnh báo ngân sách `80% / 100%` (suy ra từ `categoryExpenseTotalsProvider`, tránh truy vấn SQL thừa) |
 | `cashFlowBucketsProvider(CashFlowQuery)` | `StreamProvider.family<List<CashFlowBucket>, CashFlowQuery>` | `020` Bar / Line chart theo ngày/tuần/tháng |
 | `topExpensesProvider(TopExpensesQuery)` | `StreamProvider.family<List<TransactionModel>, TopExpensesQuery>` | `020` Top N khoản chi lớn nhất |
 | `recentTransactionsProvider(int limit)` | `StreamProvider.family<List<TransactionModel>, int>` | `020` Danh sách giao dịch gần đây trên Dashboard |
@@ -157,7 +159,8 @@ abstract interface class CameraService {
   /// Lưu ảnh hóa đơn: Mobile -> file qua `path_provider`; Web -> data URI (`<= 1.5 MB`).
   Future<Result<String>> saveReceiptImage(PickedReceiptImage image);
 
-  /// Xóa file ảnh cục bộ nếu có (bỏ qua an toàn nếu không tồn tại hoặc là data URI).
+  /// Xóa file ảnh cục bộ khi thay ảnh mới hoặc gỡ ảnh (bọc `try/catch`, bỏ qua an toàn nếu không tồn tại hoặc là data URI).
+  /// Lưu ý: khi soft delete giao dịch, GIỮ NGUYÊN file ảnh để tránh mất dữ liệu khi đồng bộ/khôi phục ở module `001`.
   Future<void> deleteReceiptImage(String? pathOrDataUri);
 }
 ```
