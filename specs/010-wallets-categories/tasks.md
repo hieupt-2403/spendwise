@@ -134,7 +134,7 @@ description: "Task list for feature 010-wallets-categories (Quản lý Đa ví v
 - [x] T040 [P] Cập nhật `docs/db-schema.md` ghi chú bộ seed đã mở rộng lên **11 danh mục mặc định** (bổ sung `"Khác"` loại `income` với UUID `00000000-0000-4000-8000-000000000011`, không thay đổi `schemaVersion`)
 - [x] T041 Rà soát toàn bộ file mới/sửa trong `lib/features/wallets/`, `lib/features/categories/`, `lib/shared/widgets/`: không hardcode màu/fontSize/spacing, không còn `print()`, `TODO` treo hay import thừa
 - [x] T042 Chạy `flutter analyze`, `flutter test` và `flutter build web` (tất cả phải pass sạch lỗi)
-- [ ] T043 Chạy thử ứng dụng trên **Chrome** và **Android emulator** theo kịch bản kiểm tra thủ công trong `specs/010-wallets-categories/quickstart.md` (Light/Dark mode, responsive `< 600dp` và `> 1024dp`, kéo thả sắp xếp ví bằng cả chuột và cảm ứng, offline/Guest)
+- [x] T043 Chạy thử ứng dụng trên **Chrome** và **Android emulator** theo kịch bản kiểm tra thủ công trong `specs/010-wallets-categories/quickstart.md` (Light/Dark mode, responsive `< 600dp` và `> 1024dp`, kéo thả sắp xếp ví bằng cả chuột và cảm ứng, offline/Guest)
 
 ---
 
