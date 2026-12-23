@@ -11,6 +11,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/platform_utils.dart';
 import '../../../../shared/layout/responsive_breakpoints.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../auth/presentation/widgets/account_sync_card.dart';
 
 final categoriesCountProvider = StreamProvider<int>((ref) {
   final db = ref.watch(appDatabaseProvider);
@@ -265,13 +266,12 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              const AppEmptyState(
-                icon: Icons.tune_rounded,
-                title: 'Cài đặt tài khoản — Đang phát triển',
-                description:
-                    'Các mục đồng bộ Supabase, sao lưu và bảo mật sinh trắc học sẽ được bổ sung sau.',
-                variant: AppEmptyStateVariant.inline,
+              const AppSectionHeader(
+                title: 'Tài khoản & Đồng bộ',
+                subtitle: 'Đăng nhập, chế độ Guest và đồng bộ đám mây Supabase',
               ),
+              const SizedBox(height: AppSpacing.md),
+              const AccountSyncCard(),
             ],
           ),
         ),
