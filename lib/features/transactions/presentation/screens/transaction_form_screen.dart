@@ -144,8 +144,13 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     _initialized = true;
     _type = tx.type;
     _amount = tx.amount;
-    _amountController.text =
+    final formattedAmount =
         CurrencyFormatter.formatVnd(tx.amount, showSymbol: false);
+    _amountController.value = TextEditingValue(
+      text: formattedAmount,
+      selection: TextSelection.collapsed(offset: formattedAmount.length),
+      composing: TextRange.empty,
+    );
     _walletId = tx.walletId;
     _toWalletId = tx.toWalletId;
     _categoryId = tx.categoryId;
@@ -229,10 +234,15 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     final clamped = next > TransactionConstraints.maxAmount
         ? TransactionConstraints.maxAmount
         : next;
+    final formattedAmount =
+        CurrencyFormatter.formatVnd(clamped, showSymbol: false);
     setState(() {
       _amount = clamped;
-      _amountController.text =
-          CurrencyFormatter.formatVnd(clamped, showSymbol: false);
+      _amountController.value = TextEditingValue(
+        text: formattedAmount,
+        selection: TextSelection.collapsed(offset: formattedAmount.length),
+        composing: TextRange.empty,
+      );
       _amountError = null;
     });
   }

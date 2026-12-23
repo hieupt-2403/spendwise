@@ -3,19 +3,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../errors/app_exception.dart';
 import '../errors/result.dart';
+import 'file_export_io.dart'
+    if (dart.library.js_interop) 'file_export_web.dart' as platform_export;
 
-// Hiếu/Dương khi cài thư viện thật chỉ thay phần implementation, giữ nguyên interface.
-
-/// Abstraction cho tính năng xuất báo cáo / dữ liệu ra tệp (CSV / PDF / JSON).
+/// Abstraction cho tính năng xuất báo cáo / dữ liệu ra tệp (HTML / CSV / PDF / JSON).
 abstract interface class FileExportService {
   Future<Result<String>> saveFile(Uint8List bytes, String name);
 }
 
-/// Bản Web fallback: khi triển khai thật sẽ dùng cơ chế tải file trên trình duyệt (Blob / Anchor download).
+/// Triển khai đa nền tảng an toàn:
+/// - Android / Desktop: lưu file qua `path_provider`.
+/// - Web: tải file thật trực tiếp qua Blob & `<a download>` (tương thích JS/Wasm).
+class PlatformFileExportService implements FileExportService {
+  @override
+  Future<Result<String>> saveFile(Uint8List bytes, String name) {
+    return platform_export.saveExportFilePlatform(bytes, name);
+  }
+}
+
+/// Giữ tương thích ngược cho unit test cũ.
 class WebFileExportService implements FileExportService {
   @override
   Future<Result<String>> saveFile(Uint8List bytes, String name) async {
-    // Ghi chú: Sẽ dùng cơ chế tải file trên trình duyệt ở sprint xuất báo cáo.
     return const Result.failure(
       AppException(
         message: 'Tính năng xuất tệp trên trình duyệt chưa cài đặt.',
@@ -25,7 +34,7 @@ class WebFileExportService implements FileExportService {
   }
 }
 
-/// Bản Stub trên mobile trước khi cài thư viện lưu tệp thật.
+/// Giữ tương thích ngược cho unit test cũ.
 class StubFileExportService implements FileExportService {
   @override
   Future<Result<String>> saveFile(Uint8List bytes, String name) async {
@@ -39,8 +48,5 @@ class StubFileExportService implements FileExportService {
 }
 
 final fileExportServiceProvider = Provider<FileExportService>((ref) {
-  if (kIsWeb) {
-    return WebFileExportService();
-  }
-  return StubFileExportService();
+  return PlatformFileExportService();
 });

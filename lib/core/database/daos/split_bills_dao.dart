@@ -19,6 +19,18 @@ class SplitBillsDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  Stream<SplitBill?> watchById(String id) {
+    return (select(splitBills)
+          ..where((s) => s.id.equals(id) & s.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
+  Future<SplitBill?> getById(String id) {
+    return (select(splitBills)
+          ..where((s) => s.id.equals(id) & s.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
   Future<int> insertSplitBill(SplitBillsCompanion entry) {
     return into(splitBills).insert(entry);
   }
@@ -48,5 +60,25 @@ class SplitBillsDao extends DatabaseAccessor<AppDatabase>
 
   Future<int> insertParticipant(SplitBillParticipantsCompanion entry) {
     return into(splitBillParticipants).insert(entry);
+  }
+
+  Future<SplitBillParticipant?> getParticipantById(String id) {
+    return (select(splitBillParticipants)
+          ..where((p) => p.id.equals(id) & p.deletedAt.isNull()))
+        .getSingleOrNull();
+  }
+
+  Future<int> setParticipantPaid({
+    required String id,
+    required bool isPaid,
+  }) {
+    final now = DateTime.now().toUtc();
+    return (update(splitBillParticipants)..where((p) => p.id.equals(id))).write(
+      SplitBillParticipantsCompanion(
+        isPaid: Value(isPaid),
+        updatedAt: Value(now),
+        syncStatus: const Value(SyncStatus.pending),
+      ),
+    );
   }
 }

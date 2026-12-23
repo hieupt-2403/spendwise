@@ -48,9 +48,14 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
     _initializedFromExisting = true;
     final wallet = item.wallet;
     _nameController.text = wallet.name;
-    _balanceController.text = wallet.initialBalance == 0
+    final formattedBalance = wallet.initialBalance == 0
         ? ''
         : CurrencyFormatter.formatInputDigits(wallet.initialBalance.toString());
+    _balanceController.value = TextEditingValue(
+      text: formattedBalance,
+      selection: TextSelection.collapsed(offset: formattedBalance.length),
+      composing: TextRange.empty,
+    );
     _selectedType = wallet.type;
     _selectedIconKey = wallet.iconKey;
     _selectedColorHex = wallet.colorHex;
