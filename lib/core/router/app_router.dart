@@ -2,9 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/categories/domain/category_model.dart';
+import '../../features/categories/presentation/screens/categories_screen.dart';
+import '../../features/categories/presentation/screens/category_form_screen.dart';
 import '../../features/dev_gallery/presentation/screens/widget_gallery_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/wallets/presentation/screens/wallet_form_screen.dart';
+import '../../features/wallets/presentation/screens/wallets_screen.dart';
 import '../../shared/layout/responsive_scaffold.dart';
 import '../../shared/widgets/widgets.dart';
 import 'routes.dart';
@@ -111,6 +116,40 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const SettingsScreen(),
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.wallets,
+        builder: (context, state) => const WalletsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.walletNew,
+        builder: (context, state) => const WalletFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.walletEdit,
+        builder: (context, state) => WalletFormScreen(
+          walletId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        builder: (context, state) => const CategoriesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.categoryNew,
+        builder: (context, state) {
+          final typeParam = state.uri.queryParameters['type'];
+          final initialType = typeParam == CategoryType.income.dbValue
+              ? CategoryType.income
+              : CategoryType.expense;
+          return CategoryFormScreen(initialType: initialType);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.categoryEdit,
+        builder: (context, state) => CategoryFormScreen(
+          categoryId: state.pathParameters['id'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.devGallery,

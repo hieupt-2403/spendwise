@@ -1,4 +1,4 @@
--- Seed 10 danh mục mặc định khớp với design-system/spendwise/MASTER.md (Mục 7.2)
+-- Seed 11 danh mục mặc định khớp với design-system/spendwise/MASTER.md (Mục 7.2) và specs/010-wallets-categories
 -- UUID cố định để đồng bộ nhất quán giữa local Drift DB và Supabase.
 
 INSERT INTO public.categories (
@@ -21,5 +21,6 @@ INSERT INTO public.categories (
   ('00000000-0000-4000-8000-000000000007', NULL, 'Giáo dục', 'expense', 'school', '#0F766E', TRUE, FALSE, 7),
   ('00000000-0000-4000-8000-000000000008', NULL, 'Lương', 'income', 'payments', '#15803D', TRUE, FALSE, 8),
   ('00000000-0000-4000-8000-000000000009', NULL, 'Thưởng', 'income', 'redeem', '#A16207', TRUE, FALSE, 9),
-  ('00000000-0000-4000-8000-000000000010', NULL, 'Khác', 'expense', 'category', '#475569', TRUE, FALSE, 10)
+  ('00000000-0000-4000-8000-000000000010', NULL, 'Khác', 'expense', 'category', '#475569', TRUE, FALSE, 10),
+  ('00000000-0000-4000-8000-000000000011', NULL, 'Khác', 'income', 'category', '#475569', TRUE, FALSE, 11)
 ON CONFLICT (id) DO NOTHING;

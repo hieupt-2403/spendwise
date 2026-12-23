@@ -16,11 +16,19 @@ void main() {
   });
 
   group('AppDatabase (Drift In-Memory)', () {
-    test('tự động seed 10 danh mục mặc định khi tạo DB lần đầu', () async {
+    test('tự động seed 11 danh mục mặc định khi tạo DB lần đầu', () async {
       final categories = await db.categoriesDao.getAll();
-      expect(categories.length, 10);
+      expect(categories.length, 11);
       expect(categories.any((c) => c.name == 'Ăn uống'), isTrue);
       expect(categories.any((c) => c.name == 'Lương'), isTrue);
+      expect(
+        categories.any((c) => c.name == 'Khác' && c.type == 'expense'),
+        isTrue,
+      );
+      expect(
+        categories.any((c) => c.name == 'Khác' && c.type == 'income'),
+        isTrue,
+      );
     });
 
     test('tạo ví, thêm thu/chi/chuyển khoản, tính số dư đúng và soft delete', () async {

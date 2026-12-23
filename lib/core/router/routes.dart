@@ -6,4 +6,19 @@ abstract final class AppRoutes {
   static const String budgets = '/budgets';
   static const String settings = '/settings';
   static const String devGallery = '/dev/gallery';
+
+  // Quản lý Đa ví & Danh mục (010-wallets-categories)
+  static const String wallets = '/wallets';
+  static const String walletNew = '/wallets/new';
+  static const String walletEdit = '/wallets/:id/edit';
+
+  static const String categories = '/categories';
+  static const String categoryNew = '/categories/new';
+  static const String categoryEdit = '/categories/:id/edit';
+
+  static String walletEditPath(String id) => '/wallets/$id/edit';
+
+  static String categoryNewPath(String type) => '/categories/new?type=$type';
+
+  static String categoryEditPath(String id) => '/categories/$id/edit';
 }
