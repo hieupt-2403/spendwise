@@ -10,9 +10,13 @@ import 'category_mapper.dart';
 
 /// Triển khai [CategoryRepository] dựa trên Drift (`CategoriesDao`).
 class DriftCategoryRepository implements CategoryRepository {
-  DriftCategoryRepository(this._db);
+  DriftCategoryRepository(
+    this._db, {
+    this._currentUserIdGetter,
+  });
 
   final AppDatabase _db;
+  final String? Function()? _currentUserIdGetter;
 
   @override
   Stream<List<CategoryModel>> watchActiveCategories({CategoryType? type}) {
@@ -93,7 +97,7 @@ class DriftCategoryRepository implements CategoryRepository {
       final now = DateTime.now();
       final model = CategoryModel(
         id: UuidGenerator.v4(),
-        userId: null,
+        userId: _currentUserIdGetter?.call(),
         name: trimmedName,
         type: type,
         iconKey: iconKey.trim(),
@@ -182,7 +186,9 @@ class DriftCategoryRepository implements CategoryRepository {
 
       final updated = CategoryModel(
         id: existing.id,
-        userId: existing.userId,
+        userId: existing.isDefault
+            ? null
+            : (existing.userId ?? _currentUserIdGetter?.call()),
         name: trimmedName,
         type: targetType,
         iconKey: iconKey.trim(),

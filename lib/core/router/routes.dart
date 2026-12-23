@@ -35,7 +35,6 @@ abstract final class AppRoutes {
   static String transactionDetailPath(String id) => '/transactions/$id';
 
   static String transactionEditPath(String id) => '/transactions/$id/edit';
-
   // Ngân sách & Mục tiêu tiết kiệm (021-budgets-saving-goals)
   static const String goalDetail = '/goals/:id';
 
@@ -47,4 +46,48 @@ abstract final class AppRoutes {
   static const String exportData = '/export';
 
   static String splitBillDetailPath(String id) => '/split-bills/$id';
+
+  // Xác thực & Đồng bộ đám mây (001-auth-cloud-sync)
+  static const String splash = '/splash';
+  static const String auth = '/auth';
+  static const String forgotPassword = '/auth/forgot-password';
+  static const String verifyEmail = '/auth/verify-email';
+  static const String resetPassword = '/auth/reset-password';
+
+  static String authPath({String mode = 'login', String? email}) {
+    final params = <String, String>{'mode': mode};
+    if (email != null && email.trim().isNotEmpty) {
+      params['email'] = email.trim();
+    }
+    return Uri(path: auth, queryParameters: params).toString();
+  }
+
+  static String forgotPasswordPath({String? email, String? error}) {
+    final params = <String, String>{};
+    if (email != null && email.trim().isNotEmpty) {
+      params['email'] = email.trim();
+    }
+    if (error != null && error.trim().isNotEmpty) {
+      params['error'] = error.trim();
+    }
+    return params.isEmpty
+        ? forgotPassword
+        : Uri(path: forgotPassword, queryParameters: params).toString();
+  }
+
+  static String verifyEmailPath({required String email, String? error}) {
+    final params = <String, String>{'email': email.trim()};
+    if (error != null && error.trim().isNotEmpty) {
+      params['error'] = error.trim();
+    }
+    return Uri(path: verifyEmail, queryParameters: params).toString();
+  }
+
+  static String resetPasswordPath({String? error}) {
+    if (error == null || error.trim().isEmpty) {
+      return resetPassword;
+    }
+    return Uri(path: resetPassword, queryParameters: {'error': error.trim()})
+        .toString();
+  }
 }

@@ -4,11 +4,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendwise/app.dart';
+import 'package:spendwise/features/auth/domain/auth_models.dart';
+import 'package:spendwise/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spendwise/features/categories/presentation/providers/category_providers.dart';
 import 'package:spendwise/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:spendwise/features/settings/presentation/screens/settings_screen.dart';
 import 'package:spendwise/features/transactions/domain/transaction_filter.dart';
 import 'package:spendwise/features/wallets/presentation/providers/wallet_providers.dart';
+
+class _GuestAuthSessionController extends AuthSessionController {
+  @override
+  AuthSession build() => const AuthSession.guest();
+}
 
 void main() {
   setUpAll(() async {
@@ -27,6 +34,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          authSessionProvider.overrideWith(_GuestAuthSessionController.new),
           categoriesCountProvider.overrideWith((ref) => Stream.value(10)),
           walletsProvider.overrideWith((ref) => Stream.value(const [])),
           archivedWalletsProvider.overrideWith((ref) => Stream.value(const [])),
