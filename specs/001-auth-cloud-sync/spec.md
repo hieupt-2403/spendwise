@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft
+**Status**: Ready for Implementation
 
 **Input**: User description: "Đăng ký/Đăng nhập bằng Email/Password và Google OAuth, chế độ dùng thử không cần tài khoản (Guest mode) kèm hợp nhất dữ liệu khi đăng nhập, và đồng bộ dữ liệu đám mây hai chiều theo thời gian thực giữa hai thiết bị (Android và Web)."
 
