@@ -15,12 +15,14 @@ class OverviewBalanceCard extends StatelessWidget {
     required this.isHidden,
     required this.onToggleHidden,
     required this.onQuickAdd,
+    this.onAiQuickEntry,
   });
 
   final int totalAssets;
   final bool isHidden;
   final VoidCallback onToggleHidden;
   final VoidCallback onQuickAdd;
+  final VoidCallback? onAiQuickEntry;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +94,13 @@ class OverviewBalanceCard extends StatelessWidget {
                 variant: AppButtonVariant.primary,
                 onPressed: onQuickAdd,
               ),
+              if (onAiQuickEntry != null)
+                AppButton(
+                  label: 'Nhập AI',
+                  icon: Icons.auto_awesome_rounded,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: onAiQuickEntry,
+                ),
             ],
           ),
         ],

@@ -104,5 +104,25 @@ void main() {
       expect(okRes.isSuccess, isTrue);
       expect(okRes.dataOrNull, startsWith('data:image/jpeg;base64,'));
     });
+
+    test('VoiceInputService stub trả về unsupported kèm hướng dẫn tiếng Việt an toàn',
+        () async {
+      const mobileVoice = StubVoiceInputService(isWebOverride: false);
+      expect(await mobileVoice.isAvailable(), isFalse);
+      final mobileOutcome = await mobileVoice.listenOnce();
+      expect(mobileOutcome.status, VoiceListenStatus.unsupported);
+      expect(mobileOutcome.isRecognized, isFalse);
+      expect(mobileOutcome.message, contains('Gboard'));
+
+      const webVoice = StubVoiceInputService(isWebOverride: true);
+      final webOutcome = await webVoice.listenOnce();
+      expect(webOutcome.status, VoiceListenStatus.unsupported);
+      expect(webOutcome.message, contains('OS dictation'));
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final provided = container.read(voiceInputServiceProvider);
+      expect(await provided.isAvailable(), isFalse);
+    });
   });
 }

@@ -216,6 +216,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      context.push(AppRoutes.aiAssistantPath(tab: 'nlp')),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, AppSpacing.minTouchTarget),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                  ),
+                  icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                  label: const Text('Nhập AI'),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Badge(
                   isLabelVisible: filter.activeFilterCount > 0,
                   label: Text('${filter.activeFilterCount}'),

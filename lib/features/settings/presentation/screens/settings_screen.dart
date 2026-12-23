@@ -90,6 +90,37 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               AppCard(
                 variant: AppCardVariant.interactive,
+                onTap: () => context.push(AppRoutes.aiAssistantPath()),
+                child: Row(
+                  children: [
+                    const CategoryIcon(
+                      icon: Icons.auto_awesome_rounded,
+                      colorIndex: 7,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Trợ lý AI & Nhập thông minh',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Nhập giao dịch tiếng Việt đa khoản, hỏi đáp & phân tích chi tiêu',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                variant: AppCardVariant.interactive,
                 onTap: () => context.push(AppRoutes.wallets),
                 child: Row(
                   children: [

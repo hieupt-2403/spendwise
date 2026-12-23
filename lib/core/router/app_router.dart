@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
 import '../../features/analytics/presentation/screens/analytics_screen.dart';
 import '../../features/auth/data/auth_error_mapper.dart';
 import '../../features/auth/domain/auth_models.dart';
@@ -293,6 +294,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.exportData,
         builder: (context, state) => const ExportDataScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.aiAssistant,
+        builder: (context, state) => AiAssistantScreen(
+          initialTab: AiAssistantTab.fromQuery(
+            state.uri.queryParameters['tab'],
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.devGallery,

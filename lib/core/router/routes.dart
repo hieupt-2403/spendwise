@@ -47,6 +47,19 @@ abstract final class AppRoutes {
 
   static String splitBillDetailPath(String id) => '/split-bills/$id';
 
+  // Trợ lý AI NLP & Chatbot (003-ai-nlp-assistant)
+  static const String aiAssistant = '/ai-assistant';
+
+  static String aiAssistantPath({String? tab}) {
+    if (tab == null || tab.trim().isEmpty) {
+      return aiAssistant;
+    }
+    return Uri(
+      path: aiAssistant,
+      queryParameters: {'tab': tab.trim()},
+    ).toString();
+  }
+
   // Xác thực & Đồng bộ đám mây (001-auth-cloud-sync)
   static const String splash = '/splash';
   static const String auth = '/auth';

@@ -75,6 +75,8 @@ class DashboardScreen extends ConsumerWidget {
           onToggleHidden: () =>
               ref.read(privacyBalanceHiddenProvider.notifier).toggle(),
           onQuickAdd: () => context.push(AppRoutes.transactionNewPath()),
+          onAiQuickEntry: () =>
+              context.push(AppRoutes.aiAssistantPath(tab: 'nlp')),
         ),
         const SizedBox(height: AppSpacing.md),
         OverviewKpiRow(summary: summary, isHidden: isHidden),

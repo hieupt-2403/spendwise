@@ -12,7 +12,7 @@
 - **Tên ứng dụng**: SpendWise — Ứng dụng Quản lý chi tiêu thông minh tích hợp AI
 - **Tech stack**: Flutter (Dart `^3.14.0`), Material 3, Riverpod (`flutter_riverpod`), `go_router`, Drift (SQLite + WASM/Web), Supabase (PostgreSQL + RLS), Gemini API, `google_fonts` (`Be Vietnam Pro`), `intl` (`vi_VN`), `equatable`
 - **Ngày cập nhật gần nhất**: `2026-12-23`
-- **Nhánh đang làm**: `feat/kien-dashboard-analytics` (tách từ `dev` tại `288b263`)
+- **Nhánh đang làm**: `feat/duong-ai-nlp-assistant` (tách từ `dev` tại `c79daf5`)
 - **Tài liệu chuẩn**: [constitution.md](.specify/memory/constitution.md) · [MASTER.md](design-system/spendwise/MASTER.md) · [db-schema.md](docs/db-schema.md)
 
 ---
@@ -29,8 +29,8 @@
 | `012-recurring-offline-security` | Giao dịch định kỳ, Nhắc nhở & Khóa PIN/Sinh trắc học | Hiếu | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `BiometricService` & `NotificationService` abstraction |
 | `022-splitbill-export-settings` | Chia tiền nhóm, Xuất file & Cài đặt nâng cao | Kiên | ✅ | ✅ | ✅ | ✅ | — | ✅ | ⬜ | Chờ kiểm thử thủ công (`T012`) | **11/12 (92%)** | `feat/kien-dashboard-analytics` | `flutter analyze` sạch, `flutter test` 95/95 pass; không thêm package mới |
 | `001-auth-cloud-sync` | Xác thực Supabase & Đồng bộ đám mây | Dương | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⬜ | Đã pass E2E live Web + Supabase Cloud (còn một phần `T062`: Android/Google/Offline) | **61/62 (98%)** | `feat/duong-auth-sync` | `flutter analyze` sạch, `flutter test` 112/112 pass, `flutter build web` & `apk --debug` OK; đã pass live Web ↔ Supabase Cloud (US1/US2/US4/US5 Realtime/US6); còn Android APK, Google OAuth (chưa bật provider) & offline emulation |
-| `002-ai-receipt-ocr` | Quét hóa đơn OCR bằng Gemini AI | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng `CameraService` thật từ `011` |
-| `003-ai-nlp-assistant` | Trợ lý AI NLP & Chatbot chi tiêu | Dương | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | Chưa bắt đầu | 0/0 (0%) | — | Dùng bảng `ai_chat_messages` |
+| `002-ai-receipt-ocr` | Quét hóa đơn OCR bằng Gemini AI | Dương | — | — | — | — | — | — | — | Đã hủy (bỏ khỏi scope) | — | — | Đã gỡ feature OCR; giữ lại hạ tầng `GeminiClient` (`lib/core/ai/`) + `http: ^1.7.0` cho `003` |
+| `003-ai-nlp-assistant` | Trợ lý AI NLP & Chatbot chi tiêu | Dương | ✅ | ✅ | ✅ | ✅ | ⬜ | ✅ | ⬜ | Chờ kiểm thử thủ công (`T022`) | **21/22 (95%)** | `feat/duong-ai-nlp-assistant` | Giữ 0 package mới & `schemaVersion = 1`; đã xong Đợt 3 (`T013`–`T021`: providers, UI 3 tab, `/ai-assistant`, entry points, widget tests); `flutter analyze` sạch, `flutter test` 177/177 pass, `flutter build web` OK (Wasm dry run OK); còn `T022` |
 
 ---
 
@@ -113,6 +113,7 @@
 | `2026-12-23` | `011` Packages đã duyệt | Team Lead duyệt thêm đúng 2 package: `image_picker`, `path_provider` (chưa cài vào `pubspec.yaml`, sẽ chạy ở `T001` khi implement `011`) | Đã duyệt |
 | `2026-12-23` | `011` Quy tắc Giao dịch & Ảnh | VND `1..999_999_999_999`; không chọn ngày tương lai; ghi chú `<= 200` ký tự; khóa loại khi sửa; phân trang `30`/trang; debounce `300ms`; không lưu bộ lọc; ảnh nén `1280px`/`quality 80` (Android lưu file, Web lưu data URI `<= 1.5 MB`); không đổi `schemaVersion` | Đã chốt |
 | `2026-12-23` | **Vấn đề mở**: Đồng bộ nhánh git | Nhánh `feat/hieu-transactions-search-filter` và `dev` local chưa chứa merge của `010-wallets-categories` (hiện đang ở `origin/main` commit `2367585`) | Cần xử lý |
+| `2026-12-23` | `002` → `003` Phạm vi AI | Gỡ bỏ module `002-ai-receipt-ocr`, giữ nguyên hạ tầng `GeminiClient` (`lib/core/ai/`), `AppConfig.geminiModel` & `http: ^1.7.0`, chuyển nhánh `feat/duong-ai-nlp-assistant` chuẩn bị cho `003-ai-nlp-assistant` | Đã chốt |
 
 ---
 
@@ -147,6 +148,10 @@
 | `2026-12-23` | Implement `021-budgets-saving-goals` (`T001`–`T026`, **26/27 task**): mở rộng `BudgetsDao`/`GoalsDao`, `lib/features/budgets/` & `lib/features/goals/`, gắn routes `/budgets` & `/goals/:id`; `flutter analyze` sạch, `flutter test` 92/92 pass | Chưa commit (`feat/kien-dashboard-analytics`) |
 | `2026-12-23` | Hoàn thành Spec Kit & implement `022-splitbill-export-settings` (`T001`–`T011`, **11/12 task**): Split Bills (`/split-bills`, `/split-bills/:id`), CSV Export UTF-8 BOM (`/export`, IO `path_provider` / Web clipboard fallback), gắn vào `SettingsScreen`; `flutter analyze` sạch, `flutter test` 95/95 pass | Chưa commit (`feat/kien-dashboard-analytics`) |
 | `2026-12-23` | Triển khai `001-auth-cloud-sync` (`T001`–`T061`, 61/62 task; thêm `supabase_flutter` + `connectivity_plus`, giữ `schemaVersion = 1` & `20261220000001_initial_schema.sql`): `flutter analyze` sạch, `flutter test` 112/112 pass, `flutter build web` & `apk --debug` OK; đã pass live E2E Web ↔ Supabase Cloud (`US1`/`US2`/`US4`/`US5` Realtime/`US6`, 0 console errors); giữ mở `T062` cho phần chưa test live (Android APK, Google OAuth, Quên mật khẩu, offline emulation) | `feat/duong-auth-sync` |
+| `2026-12-23` | Gỡ `002-ai-receipt-ocr`, giữ nguyên hạ tầng `GeminiClient` (`lib/core/ai/`), `AppConfig.geminiModel` & `http: ^1.7.0` và chuẩn bị nhánh `feat/duong-ai-nlp-assistant` cho `003-ai-nlp-assistant`: `flutter analyze` sạch, `flutter test` 119/119 pass, `flutter build web` OK (Wasm dry run OK) | `feat/duong-ai-nlp-assistant` |
+| `2026-12-23` | Hoàn thành Specify, Clarify, Plan, Quickstart & Tasks (**22 task**) cho `003-ai-nlp-assistant` (chia 3 đợt triển khai gọn context) | `feat/duong-ai-nlp-assistant` |
+| `2026-12-23` | Hoàn thành Đợt 2 `003-ai-nlp-assistant` (`T001`–`T012`, **12/22 task**): `VoiceInputService`, domain models/interfaces, `AiJsonExtractor`, `VietnameseNlpFallbackParser`, `LocalFinancialAdvisor`, `DriftAiChatRepository`, `GeminiNlpParserService`, `GeminiChatService`, `GeminiInsightService` & unit tests; `flutter analyze` sạch, `flutter test` 172/172 pass | `feat/duong-ai-nlp-assistant` |
+| `2026-12-23` | Hoàn thành Đợt 3 `003-ai-nlp-assistant` (`T013`–`T021`, **21/22 task**, còn `T022` kiểm thử thủ công): `ai_assistant_providers.dart`, UI 3 tab (`NlpQuickEntryTab`, `AiChatTab`, `AiInsightsTab`), `AiAssistantScreen`, route `/ai-assistant`, entry points (Dashboard/Giao dịch/Cài đặt) & widget tests (`ai_assistant_screen_test.dart`); `flutter analyze` sạch, `flutter test` 177/177 pass, `flutter build web` OK (Wasm dry run OK) | `feat/duong-ai-nlp-assistant` |
 
 ---
 
