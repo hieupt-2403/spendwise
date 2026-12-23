@@ -225,7 +225,7 @@ erDiagram
 
 | Cột | Kiểu (Drift / Postgres) | Ràng buộc & Ghi chú |
 | --- | --- | --- |
-| `id` | `TEXT` / `UUID` | PK (10 danh mục mặc định dùng UUID cố định `00000000-0000-4000-8000-000000000001..10`) |
+| `id` | `TEXT` / `UUID` | PK (11 danh mục mặc định dùng UUID cố định `00000000-0000-4000-8000-000000000001..11`, gồm `"Khác"` cho cả `expense` (`...0010`) và `income` (`...0011`), không đổi `schemaVersion`) |
 | `user_id` | `TEXT` / `UUID` | `NULL` = danh mục mặc định hệ thống (chỉ đọc trên Supabase) |
 | `name` | `TEXT` | `NOT NULL` |
 | `type` | `TEXT` | `CHECK (type IN ('income', 'expense'))` |

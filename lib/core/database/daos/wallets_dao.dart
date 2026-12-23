@@ -52,6 +52,68 @@ class WalletsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Kiểm tra ví có bất kỳ giao dịch nào liên kết (kể cả đã soft delete) để bảo toàn khóa ngoại.
+  Future<bool> hasTransactions(String walletId) async {
+    final row = await (select(transactions)
+          ..where(
+            (t) => t.walletId.equals(walletId) | t.toWalletId.equals(walletId),
+          )
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
+  /// Theo dõi toàn bộ giao dịch (gồm cả `deletedAt != null`) để tính số dư & kiểm tra `hasTransactions` trong 1 truy vấn.
+  Stream<List<Transaction>> watchAllTransactionsForBalance() {
+    return select(transactions).watch();
+  }
+
+  /// Đếm số lượng ví đang hoạt động (chưa lưu trữ, chưa xóa mềm).
+  Future<int> countActive() async {
+    final rows = await (select(wallets)
+          ..where((w) => w.deletedAt.isNull() & w.isArchived.equals(false)))
+        .get();
+    return rows.length;
+  }
+
+  Future<int> archiveWallet(String id) {
+    final now = DateTime.now();
+    return (update(wallets)..where((w) => w.id.equals(id))).write(
+      WalletsCompanion(
+        isArchived: const Value(true),
+        updatedAt: Value(now),
+        syncStatus: const Value(SyncStatus.pending),
+      ),
+    );
+  }
+
+  Future<int> restoreWallet(String id) {
+    final now = DateTime.now();
+    return (update(wallets)..where((w) => w.id.equals(id))).write(
+      WalletsCompanion(
+        isArchived: const Value(false),
+        updatedAt: Value(now),
+        syncStatus: const Value(SyncStatus.pending),
+      ),
+    );
+  }
+
+  /// Cập nhật hàng loạt thứ tự sắp xếp ví trong một transaction.
+  Future<void> reorderWallets(List<String> orderedIds) async {
+    final now = DateTime.now();
+    await transaction(() async {
+      for (var i = 0; i < orderedIds.length; i++) {
+        await (update(wallets)..where((w) => w.id.equals(orderedIds[i]))).write(
+          WalletsCompanion(
+            sortOrder: Value(i),
+            updatedAt: Value(now),
+            syncStatus: const Value(SyncStatus.pending),
+          ),
+        );
+      }
+    });
+  }
+
   /// Tính số dư hiện tại = `initial_balance` + tổng biến động giao dịch chưa xóa.
   Future<int> computeBalance(String walletId) async {
     final wallet = await getById(walletId);
