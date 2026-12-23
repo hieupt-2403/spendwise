@@ -52,6 +52,7 @@ Sync Impact Report:
 - Mỗi Pull Request BẮT BUỘC kèm bản tóm tắt 3–5 dòng mô tả thay đổi và PHẢI được Team Lead review, phê duyệt trước khi merge vào `dev`.
 - Toàn bộ commit message BẮT BUỘC tuân thủ chuẩn Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`).
 - Mỗi thành viên BẮT BUỘC đọc hiểu đầy đủ State, Model và UI của phần mã nguồn do mình commit (kể cả phần được AI hỗ trợ sinh mã).
+- Mỗi lần hoàn thành một bước Spec Kit hoặc merge PR phải cập nhật `PROGRESS.md`.
 - **Lý do & Kiểm chứng**: Giữ tiến độ nhóm 3 người dùng chung Spec Kit không giẫm chân nhau và kiểm soát chất lượng tích hợp. Kiểm chứng qua lịch sử commit, nhánh PR, số thứ tự thư mục `specs/` và phần mô tả/review trên PR.
 
 ### VII. Chất lượng Code

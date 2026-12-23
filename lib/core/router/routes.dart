@@ -21,4 +21,18 @@ abstract final class AppRoutes {
   static String categoryNewPath(String type) => '/categories/new?type=$type';
 
   static String categoryEditPath(String id) => '/categories/$id/edit';
+
+  // Quản lý Giao dịch Thu/Chi/Chuyển khoản (011-transactions-search-filter)
+  static const String transactionNew = '/transactions/new';
+  static const String transactionDetail = '/transactions/:id';
+  static const String transactionEdit = '/transactions/:id/edit';
+
+  static String transactionNewPath([String? type]) =>
+      type == null || type.isEmpty
+          ? '/transactions/new'
+          : '/transactions/new?type=$type';
+
+  static String transactionDetailPath(String id) => '/transactions/$id';
+
+  static String transactionEditPath(String id) => '/transactions/$id/edit';
 }

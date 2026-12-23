@@ -8,6 +8,10 @@ import '../../features/categories/presentation/screens/category_form_screen.dart
 import '../../features/dev_gallery/presentation/screens/widget_gallery_screen.dart';
 import '../../features/home/presentation/screens/home_placeholder_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/transactions/domain/transaction_model.dart';
+import '../../features/transactions/presentation/screens/transaction_detail_screen.dart';
+import '../../features/transactions/presentation/screens/transaction_form_screen.dart';
+import '../../features/transactions/presentation/screens/transactions_screen.dart';
 import '../../features/wallets/presentation/screens/wallet_form_screen.dart';
 import '../../features/wallets/presentation/screens/wallets_screen.dart';
 import '../../shared/layout/responsive_scaffold.dart';
@@ -86,12 +90,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.transactions,
-            builder: (context, state) => const HomePlaceholderScreen(
-              featureTitle: 'Giao dịch',
-              icon: Icons.receipt_long_rounded,
-              description:
-                  'Danh sách giao dịch, nhập nhanh bằng AI và quét hóa đơn đang phát triển.',
-            ),
+            builder: (context, state) => const TransactionsScreen(),
           ),
           GoRoute(
             path: AppRoutes.statistics,
@@ -149,6 +148,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.categoryEdit,
         builder: (context, state) => CategoryFormScreen(
           categoryId: state.pathParameters['id'],
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.transactionNew,
+        builder: (context, state) {
+          final typeParam = state.uri.queryParameters['type'];
+          final initialType = typeParam == null
+              ? TransactionType.expense
+              : TransactionType.fromDbValue(typeParam);
+          return TransactionFormScreen(initialType: initialType);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.transactionDetail,
+        builder: (context, state) => TransactionDetailScreen(
+          transactionId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.transactionEdit,
+        builder: (context, state) => TransactionFormScreen(
+          transactionId: state.pathParameters['id'],
         ),
       ),
       GoRoute(
