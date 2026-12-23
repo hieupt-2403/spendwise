@@ -71,6 +71,15 @@ class _FakeTransactionRepository implements TransactionRepository {
       Stream.value(const []);
 
   @override
+  Stream<List<CategoryExpenseTotal>> watchCategoryTotalsByType({
+    required DateTime start,
+    required DateTime end,
+    required TransactionType type,
+    Set<String> walletIds = const {},
+  }) =>
+      Stream.value(const []);
+
+  @override
   Stream<List<CategoryExpenseTotal>> watchExpenseTotalsByCategory({
     required DateTime start,
     required DateTime end,

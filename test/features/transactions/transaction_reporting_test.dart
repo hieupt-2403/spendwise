@@ -111,6 +111,7 @@ void main() {
     // Giữ listener sống trong suốt test (Riverpod 3 auto-dispose nếu chỉ gọi read).
     container.listen(periodSummaryProvider(range), (_, _) {});
     container.listen(categoryExpenseTotalsProvider(range), (_, _) {});
+    container.listen(categoryIncomeTotalsProvider(range), (_, _) {});
     container.listen(cashFlowBucketsProvider(cashFlowQuery), (_, _) {});
     container.listen(topExpensesProvider(topQuery), (_, _) {});
     container.listen(recentTransactionsProvider(2), (_, _) {});
@@ -162,5 +163,22 @@ void main() {
     final recent2 = await container.read(recentTransactionsProvider(2).future);
     expect(recent2.length, 2);
     expect(recent2.first.isTransfer, isTrue);
+
+    // 7. categoryIncomeTotalsProvider (bổ sung cho 020 Pie chart Thu)
+    final incomeTotals =
+        await container.read(categoryIncomeTotalsProvider(range).future);
+    expect(incomeTotals.length, 1);
+    expect(incomeTotals.first.categoryId, catIncome);
+    expect(incomeTotals.first.totalAmount, 10000000);
+
+    // 8. watchCategoryTotalsByType với transfer phải trả danh sách rỗng
+    final transferTotals = await txRepo
+        .watchCategoryTotalsByType(
+          start: start,
+          end: end,
+          type: TransactionType.transfer,
+        )
+        .first;
+    expect(transferTotals, isEmpty);
   });
 }

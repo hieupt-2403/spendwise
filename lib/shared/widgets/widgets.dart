@@ -1,5 +1,6 @@
 export 'amount_quick_add_bar.dart';
 export 'app_amount_field.dart';
+export 'app_bar_chart.dart';
 export 'app_bottom_nav.dart';
 export 'app_button.dart';
 export 'app_card.dart';
@@ -7,7 +8,9 @@ export 'app_dialog.dart';
 export 'app_empty_state.dart';
 export 'app_error_view.dart';
 export 'app_icon_registry.dart';
+export 'app_line_chart.dart';
 export 'app_loading.dart';
+export 'app_pie_chart.dart';
 export 'app_progress_bar.dart';
 export 'app_section_header.dart';
 export 'app_snackbar.dart';

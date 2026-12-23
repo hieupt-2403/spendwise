@@ -48,6 +48,9 @@ class AppAmountField extends StatefulWidget {
 }
 
 class _AppAmountFieldState extends State<AppAmountField> {
+  static final _VndCurrencyInputFormatter _currencyFormatter =
+      _VndCurrencyInputFormatter();
+
   late final TextEditingController _internalController;
   bool _ownsController = false;
 
@@ -58,6 +61,17 @@ class _AppAmountFieldState extends State<AppAmountField> {
   void initState() {
     super.initState();
     if (widget.controller == null) {
+      _internalController = TextEditingController();
+      _ownsController = true;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AppAmountField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller &&
+        widget.controller == null &&
+        !_ownsController) {
       _internalController = TextEditingController();
       _ownsController = true;
     }
@@ -104,7 +118,7 @@ class _AppAmountFieldState extends State<AppAmountField> {
           ? TextAlign.center
           : TextAlign.start,
       style: effectiveStyle,
-      inputFormatters: [_VndCurrencyInputFormatter()],
+      inputFormatters: [_currencyFormatter],
       onChanged: (value) {
         widget.onAmountChanged?.call(CurrencyFormatter.parseVndInput(value));
       },
@@ -125,15 +139,76 @@ class _AppAmountFieldState extends State<AppAmountField> {
 }
 
 class _VndCurrencyInputFormatter extends TextInputFormatter {
+  static const int _maxDigits = 12;
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final formatted = CurrencyFormatter.formatInputDigits(newValue.text);
+    final rawText = newValue.text;
+    final digitsOnly = rawText.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digitsOnly.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+        composing: TextRange.empty,
+      );
+    }
+
+    // Chặn vượt quá 12 chữ số (999.999.999.999 ₫) để không bao giờ tràn int
+    // hoặc xóa trắng ô nhập.
+    if (digitsOnly.length > _maxDigits) {
+      final safeOffset = oldValue.selection.end.clamp(0, oldValue.text.length);
+      return TextEditingValue(
+        text: oldValue.text,
+        selection: TextSelection.collapsed(offset: safeOffset),
+        composing: TextRange.empty,
+      );
+    }
+
+    final formatted = CurrencyFormatter.formatInputDigits(digitsOnly);
+    if (formatted.isEmpty) {
+      final safeOffset = oldValue.selection.end.clamp(0, oldValue.text.length);
+      return TextEditingValue(
+        text: oldValue.text,
+        selection: TextSelection.collapsed(offset: safeOffset),
+        composing: TextRange.empty,
+      );
+    }
+
+    // Tính lại vị trí con trỏ theo số lượng chữ số nằm trước con trỏ mới,
+    // đảm bảo luôn nằm trong [0, formatted.length] và xóa composing range.
+    final rawCursor = newValue.selection.isValid
+        ? newValue.selection.extentOffset.clamp(0, rawText.length)
+        : rawText.length;
+    final digitsBeforeCursor =
+        rawText.substring(0, rawCursor).replaceAll(RegExp(r'[^0-9]'), '').length;
+
+    final targetOffset = _offsetForDigitCount(formatted, digitsBeforeCursor)
+        .clamp(0, formatted.length);
+
     return TextEditingValue(
       text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
+      selection: TextSelection.collapsed(offset: targetOffset),
+      composing: TextRange.empty,
     );
+  }
+
+  /// Trả về index trong [formatted] đứng ngay sau [digitCount] chữ số đầu tiên.
+  int _offsetForDigitCount(String formatted, int digitCount) {
+    if (digitCount <= 0) return 0;
+    var seenDigits = 0;
+    for (var i = 0; i < formatted.length; i++) {
+      final code = formatted.codeUnitAt(i);
+      if (code >= 48 && code <= 57) {
+        seenDigits++;
+        if (seenDigits == digitCount) {
+          return i + 1;
+        }
+      }
+    }
+    return formatted.length;
   }
 }

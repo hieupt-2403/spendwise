@@ -116,6 +116,15 @@ class _StubTxRepo implements TransactionRepository {
       Stream.value(TransactionSummary.zero);
 
   @override
+  Stream<List<CategoryExpenseTotal>> watchCategoryTotalsByType({
+    required DateTime start,
+    required DateTime end,
+    required TransactionType type,
+    Set<String> walletIds = const {},
+  }) =>
+      Stream.value(const []);
+
+  @override
   Stream<List<CategoryExpenseTotal>> watchExpenseTotalsByCategory({
     required DateTime start,
     required DateTime end,

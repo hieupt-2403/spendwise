@@ -2,12 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/analytics/presentation/screens/analytics_screen.dart';
+import '../../features/budgets/presentation/screens/budgets_hub_screen.dart';
 import '../../features/categories/domain/category_model.dart';
 import '../../features/categories/presentation/screens/categories_screen.dart';
 import '../../features/categories/presentation/screens/category_form_screen.dart';
+import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/dev_gallery/presentation/screens/widget_gallery_screen.dart';
-import '../../features/home/presentation/screens/home_placeholder_screen.dart';
+import '../../features/export/presentation/screens/export_data_screen.dart';
+import '../../features/goals/presentation/screens/goal_detail_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/split_bills/presentation/screens/split_bill_detail_screen.dart';
+import '../../features/split_bills/presentation/screens/split_bills_screen.dart';
 import '../../features/transactions/domain/transaction_model.dart';
 import '../../features/transactions/presentation/screens/transaction_detail_screen.dart';
 import '../../features/transactions/presentation/screens/transaction_form_screen.dart';
@@ -45,9 +51,9 @@ const List<_TabConfig> _tabs = [
   ),
   _TabConfig(
     route: AppRoutes.settings,
-    title: 'Cài đặt',
-    icon: Icons.settings_outlined,
-    selectedIcon: Icons.settings_rounded,
+    title: 'Menu',
+    icon: Icons.menu_rounded,
+    selectedIcon: Icons.menu_open_rounded,
   ),
 ];
 
@@ -81,12 +87,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes.overview,
-            builder: (context, state) => const HomePlaceholderScreen(
-              featureTitle: 'Tổng quan',
-              icon: Icons.dashboard_rounded,
-              description:
-                  'Số dư tổng, biến động thu chi và gợi ý tài chính AI đang phát triển.',
-            ),
+            builder: (context, state) => const DashboardScreen(),
           ),
           GoRoute(
             path: AppRoutes.transactions,
@@ -94,21 +95,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: AppRoutes.statistics,
-            builder: (context, state) => const HomePlaceholderScreen(
-              featureTitle: 'Thống kê',
-              icon: Icons.pie_chart_rounded,
-              description:
-                  'Biểu đồ tròn theo danh mục và xu hướng chi tiêu theo tháng đang phát triển.',
-            ),
+            builder: (context, state) => const AnalyticsScreen(),
           ),
           GoRoute(
             path: AppRoutes.budgets,
-            builder: (context, state) => const HomePlaceholderScreen(
-              featureTitle: 'Ngân sách',
-              icon: Icons.account_balance_wallet_rounded,
-              description:
-                  'Theo dõi hạn mức và cảnh báo 80% / 100% theo danh mục đang phát triển.',
-            ),
+            builder: (context, state) => const BudgetsHubScreen(),
           ),
           GoRoute(
             path: AppRoutes.settings,
@@ -171,6 +162,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => TransactionFormScreen(
           transactionId: state.pathParameters['id'],
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.goalDetail,
+        builder: (context, state) => GoalDetailScreen(
+          goalId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.splitBills,
+        builder: (context, state) => const SplitBillsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.splitBillDetail,
+        builder: (context, state) => SplitBillDetailScreen(
+          billId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.exportData,
+        builder: (context, state) => const ExportDataScreen(),
       ),
       GoRoute(
         path: AppRoutes.devGallery,

@@ -35,4 +35,16 @@ abstract final class AppRoutes {
   static String transactionDetailPath(String id) => '/transactions/$id';
 
   static String transactionEditPath(String id) => '/transactions/$id/edit';
+
+  // Ngân sách & Mục tiêu tiết kiệm (021-budgets-saving-goals)
+  static const String goalDetail = '/goals/:id';
+
+  static String goalDetailPath(String id) => '/goals/$id';
+
+  // Chia tiền nhóm & Xuất CSV (022-splitbill-export-settings)
+  static const String splitBills = '/split-bills';
+  static const String splitBillDetail = '/split-bills/:id';
+  static const String exportData = '/export';
+
+  static String splitBillDetailPath(String id) => '/split-bills/$id';
 }
